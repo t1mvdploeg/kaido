@@ -1,91 +1,91 @@
 <p align="center">
-  <img src="docs/readme/logo.png" alt="Kaido-logo" width="96">
+  <img src="docs/readme/logo.png" alt="Kaido logo" width="96">
 </p>
 
 <h1 align="center">Kaido</h1>
 
 <p align="center">
-  <b>Al je Claude Code- en Codex-sessies als pixelfiguurtjes op een LCD-deck: wie bezig is, klaar is of op jou wacht, zie je in één blik.</b>
+  <b>All your Claude Code and Codex sessions as pixel characters on an LCD deck: see at a glance which ones are busy, done or waiting for you.</b>
 </p>
 
 <p align="center">
   <a href="https://github.com/t1mvdploeg/kaido/actions/workflows/ci.yml"><img src="https://github.com/t1mvdploeg/kaido/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licentie-MIT-blue" alt="MIT-licentie"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
 <p align="center">
-  <img src="docs/readme/hero.gif" alt="Kaido op de deck: één figuurtje per sessie, voor een zon die de status toont" width="100%">
+  <img src="docs/readme/hero.gif" alt="Kaido on the deck: one character per session, in front of a sun that shows the status" width="100%">
 </p>
 
-Kaido maakt van een Mirabox HSV293S (een Stream Deck-kloon met 15 LCD-toetsen) een statusbord voor je AI-codeersessies. Elke sessie krijgt een toets met een eigen figuurtje voor een halve zon. De kleur van de zon is de status: **blauw** bezig, **oranje** wacht op jou, **groen** klaar. Druk op de toets voor de details of om het juiste terminalvenster naar voren te halen. Vraagt een sessie om toestemming, dan keur je dat goed of af vanaf de deck.
+Kaido turns a Mirabox HSV293S (a Stream Deck clone with 15 LCD keys) into a status board for your AI coding sessions. Each session gets a key with its own character in front of a half sun. The colour of the sun is the status: **blue** busy, **orange** waiting for you, **green** done. Press the key to see the details or to bring the right terminal window to the front. When a session asks for permission, you approve or deny it from the deck.
 
-Dezelfde sessies staan ook op je scherm: een tray- of menubalkicoon met flyout, een hoofdvenster en Sidekicks die over je taakbalk lopen.
+The same sessions are on your screen too: a tray or menu bar icon with a flyout, a main window, and Sidekicks that walk along your taskbar.
 
 <p align="center">
-  <img src="docs/readme/main-window.png" alt="Hoofdvenster met groepen Needs attention, Busy en Done, de wachtende vraag met Approve en Deny en de limieten" width="100%">
+  <img src="docs/readme/main-window.png" alt="Main window with the groups Needs attention, Busy and Done, the pending question with Approve and Deny, and the limits" width="100%">
 </p>
 
-## Installeren
+## Install
 
-1. Download de installer bij [Releases](https://github.com/t1mvdploeg/kaido/releases): NSIS voor Windows, `.dmg` voor macOS.
-2. **Mac:** de app is niet genotariseerd. Probeer hem te openen en kies daarna Systeeminstellingen › Privacy en beveiliging › "Open toch". macOS vraagt dan om rechten voor Toegankelijkheid en Automatisering; die heeft Kaido nodig om het juiste venster te vinden. Na een update kan macOS ze opnieuw vragen: zet ze dan weer aan.
-3. **Goedkeuren vanaf de deck:** open Kaido; de setup-checklist toont de hook en kopieert het blok dat in `~/.claude/settings.json` (en voor Codex in `~/.codex/hooks.json`) hoort. Liever met een script? Dat vraagt een kloon van de repo en Node: `node scripts/kaido-hook.mjs install` (ook `status` en `uninstall`; er komt een back-up naast elk bestand, `*.kaido-bak`).
-4. **VS Code:** dit vraagt een kloon van de repo en Node: ga naar `vscode-extension/`, draai `npm run package` en dan `code --install-extension kaido-vscode.vsix`.
+1. Download the installer from [Releases](https://github.com/t1mvdploeg/kaido/releases): NSIS for Windows, `.dmg` for macOS.
+2. **Mac:** the app is not notarised. Try to open it, then go to System Settings › Privacy & Security › "Open Anyway". macOS then asks for Accessibility and Automation permissions; Kaido needs them to find the right window. macOS may ask again after an update: turn them back on.
+3. **Approving from the deck:** open Kaido; the setup checklist shows the hook and copies the block that belongs in `~/.claude/settings.json` (and for Codex in `~/.codex/hooks.json`). Prefer a script? That needs a clone of the repo and Node: `node scripts/kaido-hook.mjs install` (also `status` and `uninstall`; a backup is saved next to each file, `*.kaido-bak`).
+4. **VS Code:** this needs a clone of the repo and Node: go to `vscode-extension/`, run `npm run package`, then `code --install-extension kaido-vscode.vsix`.
 
-Sneltoets: `Ctrl+Alt+K` (Windows) of `⌃⌥K` (Mac) haalt de sessie die het langst wacht naar voren.
+Shortcut: `Ctrl+Alt+K` (Windows) or `⌃⌥K` (Mac) brings the session that has been waiting longest to the front.
 
-## Zelf bouwen
+## Build from source
 
-Je hebt Node.js en Rust nodig; op Windows ook de MSVC build tools.
+You need Node.js and Rust; on Windows also the MSVC build tools.
 
 ```sh
 npm install
 npm run dev        # Windows
-npm run dev:mac    # Mac, na eenmalig scripts/mac-signing.sh
+npm run dev:mac    # Mac, after running scripts/mac-signing.sh once
 npm run build      # installer in src-tauri/target/release/bundle/
 npm test
 ```
 
-Op de Mac maakt `scripts/mac-signing.sh` één keer een lokaal certificaat, zodat macOS je rechten onthoudt na elke build. Zonder deck werkt de interface ook los in een browser met voorbeeldgegevens: open `ui/index.html?demo=waiting` (ook `quiet`, `many`, `empty`, `together`).
+On the Mac, `scripts/mac-signing.sh` creates a local certificate once, so macOS remembers your permissions after each build. Without a deck, the interface also runs on its own in a browser with sample data: open `ui/index.html?demo=waiting` (also `quiet`, `many`, `empty`, `together`).
 
-## Wat het doet
+## What it does
 
-- **Op de deck:** één toets per interactieve sessie, met model, effort, context, gebruik en tijd. Goedkeuren, afkeuren, naar het venster springen, een nieuwe sessie starten of Kaido een uur stil zetten. Een zijdisplay met limieten en een klok, en schermbeveiligers.
-- **Op je computer:** een trayicoon in de kleur van de dringendste status, een flyout, het hoofdvenster, een kleedkamer (wardrobe) waar elk project een eigen accessoire en kleur krijgt, nachtmodus, en Sidekicks op de taakbalk.
+- **On the deck:** one key per interactive session, with model, effort, context, usage and time. Approve, deny, jump to the window, start a new session or silence Kaido for an hour. A side screen with limits and a clock, and screensavers.
+- **On your computer:** a tray icon in the colour of the most urgent status, a flyout, the main window, a wardrobe where each project gets its own accessory and colour, night mode, and Sidekicks on the taskbar.
 
 <table>
   <tr>
-    <td width="62%" valign="top"><img src="docs/readme/deck-session.png" alt="Sessiepagina op de deck met model, effort, context, gebruik en tijd, plus goedkeuren en afkeuren"></td>
-    <td width="38%" valign="top"><img src="docs/readme/flyout.png" alt="Flyout met de wachtende vraag bovenaan, de andere sessies en de limieten"></td>
+    <td width="62%" valign="top"><img src="docs/readme/deck-session.png" alt="Session page on the deck with model, effort, context, usage and time, plus approve and deny"></td>
+    <td width="38%" valign="top"><img src="docs/readme/flyout.png" alt="Flyout with the pending question at the top, the other sessions and the limits"></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/readme/wardrobe.png" alt="Instellingen van de wardrobe: accessoire en kleur per project"></td>
-    <td valign="top"><img src="docs/readme/sidekicks.png" alt="Sidekicks op de taakbalk, één met een vraag in een spreekbel"></td>
+    <td valign="top"><img src="docs/readme/wardrobe.png" alt="Wardrobe settings: accessory and colour per project"></td>
+    <td valign="top"><img src="docs/readme/sidekicks.png" alt="Sidekicks on the taskbar, one with a question in a speech bubble"></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="docs/readme/transition.gif" alt="Van bezig naar klaar: de blauwe zon zakt, het figuurtje springt met confetti en een groene zon komt op" width="100%">
+  <img src="docs/readme/transition.gif" alt="From busy to done: the blue sun sets, the character jumps with confetti and a green sun rises" width="100%">
 </p>
 
-## Hoe het werkt
+## How it works
 
-- **Sessies** komen uit `~/.claude/sessions/` en de transcripten daarin, en voor Codex uit de bestanden onder `~/.codex`. De limieten van Claude zijn optioneel: ze komen uit `~/.claude/usage-limits.json`, dat een statusline-script schrijft (zie `docs/extending.md`). Behalve de optionele samenvatting door Claude Haiku (met een API-sleutel) verlaat niets je computer.
-- **Tekenen:** de webview tekent elke toets als beeld en Rust stuurt dat over HID naar de deck, met een eigen kleine driver.
-- **Goedkeuren:** een `PermissionRequest`-hook in Claude Code en Codex stuurt het verzoek naar Kaido op `127.0.0.1:5182`. Kaido wacht maximaal 30 seconden op een druk. Is er geen antwoord, of draait Kaido niet, dan verschijnt gewoon de normale vraag in de sessie.
+- **Sessions** come from `~/.claude/sessions/` and the transcripts in there, and for Codex from the files under `~/.codex`. Claude's limits are optional: they come from `~/.claude/usage-limits.json`, which a statusline script writes (see `docs/extending.md`). Apart from the optional summary by Claude Haiku (with an API key), nothing leaves your computer.
+- **Drawing:** the webview draws each key as an image and Rust sends it to the deck over HID, with its own small driver.
+- **Approving:** a `PermissionRequest` hook in Claude Code and Codex sends the request to Kaido on `127.0.0.1:5182`. Kaido waits up to 30 seconds for a press. If there is no answer, or Kaido is not running, the normal prompt simply appears in the session.
 
-## Wat het niet doet
+## What it does not do
 
-- Andere decks: alleen de Mirabox HSV293S (USB `5548:6670`) wordt herkend.
-- De deck op macOS is nog niet getest; de app zelf draait er wel.
-- Kaido neemt nooit uit zichzelf het scherm over: alleen een druk of klik haalt een venster naar voren.
+- Other decks: only the Mirabox HSV293S (USB `5548:6670`) is recognised.
+- The deck has not been tested on macOS yet; the app itself does run there.
+- Kaido never takes over your screen on its own: only a press or click brings a window to the front.
 
-## Voor ontwikkelaars
+## For developers
 
-- [`docs/extending.md`](docs/extending.md): uitbreiden met een widget, een toets of je eigen software voor de deck.
-- [`docs/deck-protocol.md`](docs/deck-protocol.md): het protocol van de HSV293S.
-- [`crates/kaido-deck`](crates/kaido-deck/README.md): de deck-driver als losse crate.
+- [`docs/extending.md`](docs/extending.md): extend it with a widget, a key or your own software for the deck.
+- [`docs/deck-protocol.md`](docs/deck-protocol.md): the protocol of the HSV293S.
+- [`crates/kaido-deck`](crates/kaido-deck/README.md): the deck driver as a standalone crate.
 
-Licentie: [MIT](LICENSE).
+License: [MIT](LICENSE).
 
-<sub>Clawd is een personage van Anthropic en de Codex-robot is van OpenAI; ze horen bij die bedrijven. Kaido is niet verbonden aan een van beide.</sub>
+<sub>Clawd is an Anthropic character and the Codex robot is OpenAI's; they belong to those companies. Kaido is not affiliated with either.</sub>
