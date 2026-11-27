@@ -1,0 +1,91 @@
+/* Settings: General, Deck, Asks, Limits, Sidekicks, About.
+   The list parts (.sh .list .set .lb .ctl .sw .seg .in .cmd .gnote .cap2 .unit) are in theme.css; the grid and the switching by data-cat in app.css.
+   Everything here is scoped to .ss, the class of the groups that settings.js builds. */
+.ss [hidden] { display: none !important; }
+.ss .blk + .blk { margin-top: 32px; }
+.ss .gnote { margin-top: 12px; }
+.ss .set .err { grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 16px; color: var(--no-text); overflow-wrap: anywhere; }
+.ss .set .err.ok { color: var(--ok-text); }
+.ss .set .lb small .hk-note, .ss .set .lb small .shuffle-note { display: inline; font-size: inherit; color: inherit; margin: 0; }
+.ss .set.warn .lb small { color: var(--wait-text); }
+.ss .set .lb > b kbd { margin-left: 0; }
+.ss .set.stack .ctl { flex-wrap: wrap; }
+.ss .ctl > output, .ss .rng output { min-width: 40px; text-align: right; font: 600 16px/20px var(--cond); color: var(--text); }
+.ss .step { display: inline-flex; align-items: center; gap: 4px; }
+.ss .step output { min-width: 64px; text-align: center; font: 600 16px/20px var(--cond); }
+.ss .step .btn.icon { background: var(--btn); }
+.ss .btn.no { color: var(--no-text); }
+
+/* the slider is a real input, drawn like a limit bar with a thumb */
+.ss input[type=range] { -webkit-appearance: none; appearance: none; width: 180px; height: 16px; margin: 0; background: none; }
+.ss input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--text-2), var(--text-2)) 0 0 / var(--p, 0%) 100% no-repeat, var(--track); }
+.ss input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 3px var(--bg); }
+.ss input[type=range]:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 3px; }
+.ss input[type=range]:disabled { opacity: 1; }
+
+/* the API key: a field with a lock, the value stays out of sight */
+.ss label.in { cursor: text; font-family: var(--mono); }
+.ss label.in .keyin { flex: 1; min-width: 0; height: 100%; border: 0; padding: 0; background: none; color: var(--text); font: inherit; outline: none; }
+.ss label.in .keyin::placeholder { color: var(--text-3); opacity: 1; }
+.ss label.in:focus-within { box-shadow: inset 0 0 0 2px var(--focus); }
+.ss .set.stack .ctl > label.in { flex: 1 1 240px; }
+
+/* General: the two that wait longest, as the queue shows them */
+.ss .none { margin: 0; padding: 16px 0; color: var(--text-3); border-bottom: 1px solid var(--line); }
+.ss .nxt { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; align-items: end; height: 72px; padding: 0 8px 0 0; border-bottom: 1px solid var(--line); }
+.ss .nxt.first { background: linear-gradient(90deg, var(--wait-wash), transparent 70%); }
+.ss .nxt .tx { align-self: center; min-width: 0; }
+.ss .l1 { display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; }
+.ss .l1 .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 14px/20px var(--cond); }
+.ss .l1 .nm b { font-weight: 600; }
+.ss .l1 time { flex: none; font: 12px/20px var(--ui); color: var(--text-3); }
+.ss .l2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 18px; color: var(--text-3); }
+.ss .l2 .qt { color: var(--text); font: 600 14px/18px var(--cond); }
+.ss .l2 code { font: 12px/18px var(--mono); }
+
+/* what shows the deck stays black, a device with its own edge, in the light window too */
+.ss .dev, .ss .keys { background: var(--deck-bg); border-radius: 10px; box-shadow: inset 0 0 0 1px var(--deck-edge), var(--deck-shadow); }
+.ss .dev { padding: 16px; }.ss .dev.mid { display: flex; justify-content: center; }
+.ss .keys { display: inline-flex; gap: 10px; padding: 10px; }
+.ss .keys canvas { width: 85px; height: 85px; border-radius: 4px; background: var(--deck-bg); box-shadow: 0 0 0 1px var(--deck-key-ring); }
+.ss .kcap { display: flex; gap: 10px; margin-top: 6px; padding: 0 10px; }
+.ss .kcap span { width: 85px; text-align: center; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.ss .strip { display: flex; flex-direction: column; align-items: center; gap: 68px; }
+.ss .strip canvas { width: 85px; height: 85px; }
+.ss .cmd .tool:empty { display: none; }
+
+/* Limits: the three bars in the head of Settings (put there by settings.js) and two sample bars in the page */
+.shead .lims { display: flex; gap: 28px; flex: none; }
+.ss .lrow { padding: 12px 0 16px; border-bottom: 1px solid var(--line); }
+.ss .lrow .lim { width: 100%; }
+.ss .lrow .lim .rs { white-space: normal; }
+
+/* Sidekicks: the real drawing on a taskbar. The desk and the bar come from the theme tokens. */
+.ss .tbar { position: relative; border-radius: 10px; overflow: hidden; background: var(--stage); box-shadow: inset 0 0 0 1px var(--line); }
+.ss .tbar canvas.pets { position: absolute; left: 0; image-rendering: auto; }
+.ss .tbar .band { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: var(--card); border-top: 1px solid var(--line-2); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.ss .tbar .band i { width: 32px; height: 32px; border-radius: 6px; background: var(--btn); }
+.ss .tbar .band i.w { --l: linear-gradient(var(--text-2), var(--text-2)); width: 20px; height: 20px; margin: 0 6px; border-radius: 0; background: var(--l) 0 0 / 9px 9px no-repeat, var(--l) 11px 0 / 9px 9px no-repeat, var(--l) 0 11px / 9px 9px no-repeat, var(--l) 11px 11px / 9px 9px no-repeat; }
+.ss .tbar .band .clk { position: absolute; right: 16px; text-align: right; font-size: 12px; line-height: 16px; color: var(--text); }
+
+/* About */
+.ss .hero { display: flex; gap: 16px; align-items: center; height: 64px; margin-bottom: 24px; }
+.ss .hero svg { width: 56px; height: 56px; }
+.ss .hero b { display: block; font: 600 28px/34px var(--cond); }
+.ss .hero span { color: var(--text-3); }
+.ss .val { display: flex; align-items: center; gap: 8px; color: var(--text-2); min-width: 0; }
+.ss .val code { font: 14px/20px var(--mono); color: var(--text-2); overflow-wrap: anywhere; user-select: all; }
+.ss .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--done); flex: none; }
+.ss .dot.off { background: var(--text-3); }
+.ss .stagep { background: var(--stage); border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); padding: 16px; }
+.ss .crew { display: flex; justify-content: center; gap: 24px; padding-top: 8px; }
+.ss .crew div { text-align: center; font: 600 14px/18px var(--cond); color: var(--text-2); }
+.ss .crew canvas { margin: 0 auto 6px; }
+
+/* narrow window (1000 px): the left column is only about 300 px wide, so a row puts its control under the label */
+@media (max-width: 1100px) {
+  .ss:not(.wide) .set { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ss:not(.wide) .set .ctl { flex-wrap: wrap; }
+  .ss input[type=range] { width: 150px; }
+}
+.ss .set.stack .seg { flex-wrap: wrap; max-width: 100%; }

@@ -1,0 +1,27 @@
+/* The Sidekicks window: transparent, only the figures, the card and the menu show. */
+html, body.pets { background: transparent; min-height: 0; overflow: hidden; }
+body.pets { margin: 0; height: 100vh; position: relative; user-select: none; } /* without a height the body is 0 px and its overflow clips the canvas away */
+#pets { position: absolute; left: 0; top: 0; }
+
+/* browser only: a desktop with a taskbar under the window, to see where the feet land */
+html:has(body.demo) { background: #142033; }
+body.demo { height: 100vh; background: linear-gradient(#1d3352, #142033 var(--pets-h, 200px)); }
+body.demo::after { content: ''; position: absolute; left: 0; right: 0; top: var(--pets-h, 200px); height: 48px; background: #1f1f1f; border-top: 1px solid #3a3a3a; }
+
+.pcard, .pmenu {
+  position: absolute; z-index: 1; background: #0c0c0e; border: 1px solid #2a2b30; border-radius: 8px;
+  box-shadow: 0 6px 18px #000a;
+}
+.pcard { pointer-events: none; max-width: 300px; padding: 8px 11px 9px; font-size: 13px; line-height: 1.35; }
+.pcard b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard span { display: block; font-family: var(--cond); color: var(--ct, var(--label-2)); }
+.pcard p { margin: 2px 0 0; color: var(--label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard p:empty { display: none; }
+
+.pmenu { display: flex; gap: 6px; padding: 6px; }
+.pmenu .btn { height: 30px; padding: 0 12px; font-size: 13px; }
+/* Approve green and Deny red at the Sidekicks, as before the Apple restyle (Tim, 11 Nov); the app itself keeps blue/grey */
+.pmenu .btn.approve { background: var(--done); color: #03200f; box-shadow: none; }
+.pmenu .btn.approve:hover { background: var(--done-text); }
+.pmenu .btn.deny { color: var(--danger-text); background: none; box-shadow: inset 0 0 0 1px rgba(255,69,58,.4); }
+.pmenu .btn.deny:hover { background: var(--danger-soft); }

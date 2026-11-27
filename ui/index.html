@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaido</title>
+<link rel="stylesheet" href="app/theme.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app/head.css">
+<link rel="stylesheet" href="app/queue.css">
+<link rel="stylesheet" href="app/detail.css">
+<link rel="stylesheet" href="app/sessions.css">
+<link rel="stylesheet" href="app/settings.css">
+<link rel="stylesheet" href="app/side.css">
+<link rel="stylesheet" href="app/wardrobe.css">
+<link rel="stylesheet" href="app/new.css">
+<script>
+// ?page=…: the deck preview alone. The theme is set before the first paint so a dark system does not flash light (K.applyTheme keeps it up to date).
+(() => {
+  const q = new URLSearchParams(location.search), root = document.documentElement;
+  if (q.has('page')) root.classList.add('deck-page');
+  root.dataset.theme = q.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+})();
+</script>
+</head>
+<body data-view="sessions">
+<header class="tb">
+  <span class="brand"><svg class="logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="9" style="fill:var(--brand,#4f46e5)"/><path d="M10.75 10V22M21.25 10L16.25 16L21.25 22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Kaido</span>
+  <span class="div"></span>
+  <button class="btn ghost back" data-tab="sessions" title="Back to Sessions (Esc)" aria-label="Back to Sessions"><i class="ic">&#xE72B;</i>Sessions<span class="n" id="back-n" hidden></span><kbd>Esc</kbd></button>
+  <span class="sp"></span>
+  <button class="deck-state" id="deck-state" title="Plug in the Mirabox HSV293S by USB. Click for the setup checklist.">Deck not connected</button>
+  <button class="btn ghost" id="quiet" aria-pressed="false" title="Mute the chime and Kaido's answers to permission questions for one hour">Quiet</button>
+  <button class="btn prim" id="new" title="New session (N)">New session<kbd>N</kbd></button>
+  <button class="btn icon ghost" id="settings-btn" data-tab="settings" title="Settings" aria-label="Settings"><i class="ic">&#xE713;</i></button>
+</header>
+
+<main>
+  <section class="sessions" data-view="sessions">
+    <div id="head"></div>
+    <div class="stage"><div id="mid"></div><aside id="detail" aria-label="Session details" hidden></aside></div>
+    <div id="groups"></div>
+  </section>
+
+  <section class="settings" data-view="settings" hidden>
+    <div class="shead">
+      <div class="sum"><b><em>Settings</em><i>·</i><span id="cat-title"></span></b><span id="cat-p"></span></div>
+      <div class="status" id="cat-sum" hidden><div><b id="cat-big"></b><span id="cat-small"></span></div><i class="dot"></i></div>
+    </div>
+    <div class="prefs" data-show="general">
+      <nav class="nav" aria-label="Settings"><div class="nav-list"></div><p class="foot"><i class="ic">&#xE73E;</i>Changes save at once.</p></nav>
+      <div class="page">
+        <!-- every group carries data-cat; a mount that is one category carries it itself. A group with class "aside" goes in the right column, one with "wide" spans both. -->
+        <div id="view-settings"></div>
+        <div class="deckbox aside" data-cat="deck">
+          <div class="sh">On the deck</div>
+          <div class="dev"><div id="deck"></div></div>
+          <p class="cap2" id="footer"></p>
+        </div>
+        <div id="view-side" data-cat="side"></div>
+        <div id="view-night" data-cat="night"></div>
+        <div id="view-wardrobe" data-cat="wardrobe"></div>
+        <div id="view-projects" data-cat="projects"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="view-new" aria-label="New session"></dialog>
+
+<script src="figures/clawd.js"></script>
+<script src="figures/codex.js"></script>
+<script src="render.js"></script>
+<script src="deck/strip.js"></script>
+<script src="deck/warning.js"></script>
+<script src="deck/saver.js"></script>
+<script src="pets/draw.js"></script>
+<script src="app/data.js"></script>
+<script src="app/icons.js"></script>
+<script src="app/parts.js"></script>
+<script src="app/askkeys.js"></script>
+<script src="app/seen.js"></script>
+<script src="app/head.js"></script>
+<script src="app/queue.js"></script>
+<script src="app/detail.js"></script>
+<script src="app/sessions.js"></script>
+<script src="app/wardrobe.js"></script>
+<script src="app/side.js"></script>
+<script src="app/settings.js"></script>
+<script src="app/projects.js"></script>
+<script src="app/night.js"></script>
+<script src="app/new.js"></script>
+<script src="app/setup.js"></script>
+<script src="main.js"></script>
+<script>
+/* The shell: mounts each screen that registered itself, passes state and settings on, applies the theme, switches between Sessions and Settings
+   and between the categories of Settings. API for the screens: K.reveal(where), K.settingsHead(cat, {big, small, dot}), K.applyTheme(value). */
+(() => {
+  const K = window.KaidoApp;
+  if (!K) return; // without the data layer only the deck preview (main.js) runs
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search), deckPage = document.documentElement.classList.contains('deck-page');
+
+  // theme: "system" follows Windows and changes with it, "light" and "dark" are fixed. ?theme=light|dark wins, for screenshots.
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  let theme = 'system';
+  K.applyTheme = value => {
+    theme = value === 'light' || value === 'dark' ? value : 'system';
+    document.documentElement.dataset.theme = q.get('theme') || (theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme);
+  };
+  dark.addEventListener('change', () => K.applyTheme(theme));
+
+  // the categories of Settings, in the order of the menu: [name, glyph, line, class]; null is a separator
+  const CATS = {
+    general: ['General', '&#xE713;', 'How Kaido starts, how you reach it, and how it sounds.'],
+    deck: ['Deck', '&#xE772;', 'The device on your desk and its narrow side display.'],
+    side: ['Side display', '', 'Pick what the three small screens next to the keys show. Pick more than one and they take turns.', 'sub'],
+    asks: ['Asks', '&#xE8BD;', 'Answer permission questions from your sessions on the deck.'],
+    limits: ['Limits', '&#xE9D9;', 'When Kaido warns you about your Claude and Codex limits.'],
+    night: ['Night mode', '&#xE708;', 'A dark, silent deck while you sleep.'],
+    sep1: null,
+    projects: ['Projects', '&#xE8B7;', 'The folders you start new sessions in, here and on the deck.'],
+    wardrobe: ['Wardrobe', '&#xE790;', 'Every session gets a random look. Pin one to a project to know it at a glance on the deck.'],
+    sidekicks: ['Sidekicks', '&#xE77B;', `Your sessions as small figures ${K.platform === 'mac' ? 'above the Dock' : 'on the taskbar'}.`],
+    sep2: null,
+    about: ['About', '&#xE946;', `A status board for your Claude Code and Codex sessions, on your deck and ${K.platform === 'mac' ? 'in the menu bar' : 'next to the clock'}.`],
+  };
+  document.querySelector('.nav-list').innerHTML = Object.entries(CATS).map(([c, v]) => v
+    ? `<button type="button" data-pick="${c}"${v[3] ? ` class="${v[3]}"` : ''}>${v[1] ? `<i class="ic">${v[1]}</i>` : ''}${v[0]}</button>` : '<hr>').join('');
+
+  // Settings shows the groups of one category: .prefs[data-show] against data-cat on the groups (app.css).
+  // A screen puts the summary at the right of the head with K.settingsHead(cat, { big, small, dot: 'on' | 'off' }).
+  const prefs = document.querySelector('.prefs'), heads = {};
+  let cat = 'general';
+  const paintHead = () => {
+    const h = heads[cat];
+    $('cat-sum').hidden = !h;
+    if (!h) return;
+    $('cat-big').textContent = h.big || ''; $('cat-small').textContent = h.small || '';
+    const dot = $('cat-sum').querySelector('.dot'); dot.hidden = !h.dot; dot.classList.toggle('off', h.dot === 'off');
+  };
+  K.settingsHead = (c, h) => { heads[c] = h; if (c === cat) paintHead(); };
+
+  // where each screen lives
+  const MOUNT = { head: 'head', queue: 'mid', detail: 'detail', sessions: 'groups', settings: 'view-settings', side: 'view-side', night: 'view-night', wardrobe: 'view-wardrobe', projects: 'view-projects', new: 'view-new' };
+  const views = Object.keys(MOUNT).filter(n => K.views[n]);
+  // a screen that throws is logged and the others carry on
+  const safe = (n, fn) => { try { fn(K.views[n]); } catch (e) { console.error(`view ${n}:`, e); } };
+  views.forEach(n => safe(n, v => v.mount($(MOUNT[n]))));
+
+  let state = null, settings = null;
+  const update = () => { if (state && settings) views.forEach(n => safe(n, v => v.update(state, settings))); };
+  K.onState(s => {
+    state = s;
+    const deck = $('deck-state'), waiting = s.sessions.filter(x => x.state === 'waiting').length;
+    deck.textContent = s.connected ? 'Deck connected' : 'Deck not connected';
+    deck.title = s.connected ? 'Mirabox HSV293S, connected by USB. Click for the setup checklist.' : 'Plug in the Mirabox HSV293S by USB. Click for the setup checklist.';
+    deck.classList.toggle('on', !!s.connected);
+    $('back-n').textContent = waiting; $('back-n').hidden = !waiting; // in Settings: how many wait meanwhile
+    update();
+  });
+  K.onSettings(s => {
+    settings = s;
+    K.applyTheme(s.theme); // not known by Rust yet: undefined means "system"
+    $('deck').style.filter = `brightness(${.35 + .65 * s.brightness / 100})`; // the preview dims like the device
+    update();
+  });
+
+  const page = { sessions: document.querySelector('section[data-view="sessions"]'), settings: document.querySelector('section[data-view="settings"]') };
+  const show = v => {
+    const back = v === 'sessions' && page.settings.contains(document.activeElement);
+    document.body.dataset.view = v;
+    document.querySelectorAll('main > [data-view]').forEach(s => { s.hidden = s.dataset.view !== v; });
+    document.querySelectorAll('[data-tab]').forEach(b => { if (b.dataset.tab === v && v === 'settings') b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (back) $('settings-btn').focus(); // the focus does not stay behind on a hidden page
+  };
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
+
+  const pick = c => {
+    if (!CATS[c]) return;
+    cat = c;
+    prefs.dataset.show = c;
+    prefs.querySelectorAll('[data-pick]').forEach(b => { if (b.dataset.pick === c) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    $('cat-title').textContent = CATS[c][0]; $('cat-p').textContent = CATS[c][2];
+    paintHead();
+    const top = () => { prefs.querySelector('.page').scrollTop = 0; };
+    top(); requestAnimationFrame(top); // #deck is also the id of the preview: the browser scrolls to it after the hash changed
+  };
+  prefs.querySelector('.nav-list').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) pick(b.dataset.pick); });
+  // K.reveal('night') or K.reveal('#set-questions'): opens Settings at that category, or at the category that holds the element
+  const reveal = where => {
+    const id = String(where || '').replace(/^#/, ''), node = CATS[id] ? null : $(id), group = node && node.closest('.page [data-cat]');
+    const c = CATS[id] ? id : group && group.dataset.cat;
+    if (!c) return false;
+    show('settings'); pick(c);
+    if (node) requestAnimationFrame(() => node.scrollIntoView({ block: 'nearest' }));
+    return true;
+  };
+  K.reveal = reveal;
+  // links to a group (#view-projects in the setup checklist) open its category; ?view=settings#night lands there too
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && reveal(a.getAttribute('href'))) e.preventDefault(); });
+  window.addEventListener('hashchange', () => reveal(location.hash));
+  pick('general');
+  window.addEventListener('load', () => { if (CATS[location.hash.slice(1)]) prefs.querySelector('.page').scrollTop = 0; });
+  if (deckPage) { show('settings'); pick('deck'); } // the deck alone: app.css hides the rest of the page
+  document.addEventListener('keydown', e => { // Esc in Settings goes back to Sessions; an open dialog or a text field keeps its own Esc
+    if (e.key !== 'Escape' || e.defaultPrevented || page.settings.hidden || deckPage || document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    e.preventDefault(); show('sessions');
+  });
+
+  const dialog = $('view-new');
+  const openNew = () => { if (!dialog.open) { dialog.showModal(); dialog.dispatchEvent(new Event('open')); } }; // "open": the screen refreshes its projects
+  $('new').addEventListener('click', openNew);
+
+  K.onView(({ view, select }) => {
+    if (deckPage) return;
+    if (view === 'settings' && !reveal(location.hash)) show('settings');
+    if (view === 'about') reveal('about');
+    if (view === 'sessions' || select != null) show('sessions');
+    if (view === 'new') openNew();
+    if (select != null && K.detail && K.detail.open) K.detail.open(select);
+  });
+})();
+</script>
+</body>
+</html>

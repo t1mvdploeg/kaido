@@ -1,0 +1,10 @@
+[package]
+name = "kaido-deck"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Driver for the Mirabox HSV293S LCD deck (15 keys + side display) over HID"
+repository = "https://github.com/t1mvdploeg/kaido"
+
+[dependencies]
+hidapi = "2"

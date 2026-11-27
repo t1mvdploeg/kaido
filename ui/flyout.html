@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaido</title>
+<link rel="stylesheet" href="app/theme.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app/flyout.css">
+<script>
+// Theme before the first paint: settings.theme (system | light | dark) decides, "system" follows Windows live; ?theme=light|dark wins (screenshots).
+(() => {
+  const q = new URLSearchParams(location.search), dark = matchMedia('(prefers-color-scheme: dark)');
+  let theme = 'system';
+  const apply = v => {
+    theme = v === 'light' || v === 'dark' ? v : 'system';
+    document.documentElement.dataset.theme = q.get('theme') || (theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme);
+  };
+  dark.addEventListener('change', () => apply(theme));
+  window.kaidoFlyoutTheme = apply;
+  apply();
+})();
+</script>
+</head>
+<body class="flyout">
+<div id="view-flyout"></div>
+<script src="figures/clawd.js"></script>
+<script src="figures/codex.js"></script>
+<script src="render.js"></script>
+<script src="pets/draw.js"></script>
+<script src="app/data.js"></script>
+<script src="app/icons.js"></script>
+<script src="app/parts.js"></script>
+<script src="app/askkeys.js"></script>
+<script src="app/seen.js"></script>
+<script src="app/flyout.js"></script>
+<script>
+/* The small window next to the clock: mounts the Flyout screen and passes state and settings on. */
+(() => {
+  const K = window.KaidoApp, v = K && K.views.flyout;
+  if (!v) return;
+  v.mount(document.getElementById('view-flyout'));
+  let state = null, settings = null;
+  const update = () => { if (state && settings) v.update(state, settings); };
+  K.onState(s => { state = s; update(); });
+  K.onSettings(s => { settings = s; window.kaidoFlyoutTheme(s && s.theme); update(); });
+})();
+</script>
+</body>
+</html>

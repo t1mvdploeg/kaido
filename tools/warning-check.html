@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Warning check</title>
+<style>body{background:#222;color:#ddd;font:13px monospace;margin:12px}canvas{image-rendering:pixelated;width:255px;height:255px;margin:0 8px 8px 0;outline:1px solid #444}</style></head>
+<body>
+<pre id="result">running</pre>
+<div id="pics"></div>
+<!-- the limit warning (ui/deck/warning.js): every text inside the visible columns VIS and rows 0..78 (the bottom rows can hide under the case), and texts at least 2 px apart -->
+<script src="../ui/figures/clawd.js"></script>
+<script src="../ui/figures/codex.js"></script>
+<script src="../ui/render.js"></script>
+<script src="../ui/deck/strip.js"></script>
+<script src="../ui/deck/warning.js"></script>
+<script>
+(() => {
+  const out = document.getElementById('result'), pics = document.getElementById('pics');
+  try {
+    const W = window.KaidoWarning, k = window.KaidoStrip.kit, [a, b] = k.VIS;
+    const now = new Date(2026, 10, 11, 0, 30).getTime();
+    const cases = [
+      { name: '5h 100%, reset today', warn: ['claude_five'], limits: { claude_five: { percent: 100, resets_ms: now + 70 * 60000 } } },
+      { name: 'week 88%, reset Monday, +2', warn: ['claude_week', 'claude_five', 'codex_week'], limits: {
+        claude_week: { percent: 88, resets_ms: new Date(2026, 10, 16, 22, 48).getTime() },
+        claude_five: { percent: 81, resets_ms: now + 9 * 3600000 }, codex_week: { percent: 80, resets_ms: now + 3 * 86400000 } } },
+      { name: 'codex week 9%, no reset', warn: ['codex_week'], limits: { codex_week: { percent: 9, resets_ms: null } } },
+    ];
+    const lines = []; let fail = null;
+    const text = k.text;
+    for (const c of cases) {
+      for (const [label, tick] of [['whole', 1], ['compact', W.FLASH_TICKS + 1]]) {
+        for (const part of label === 'whole' ? [0, 1, 2] : [0]) {
+          const cv = document.createElement('canvas'); cv.width = cv.height = 85; const ctx = cv.getContext('2d');
+          const boxes = [];
+          k.text = (ctx2, s, x, y, col, px, weight = 700, align = 'center', halo = false) => {
+            text(ctx2, s, x, y, col, px, weight, align, halo);
+            const m = ctx2.measureText(s), h = halo ? 2 : 0;
+            boxes.push({ s, x0: x - m.actualBoundingBoxLeft - h, x1: x + m.actualBoundingBoxRight + h, y0: y - m.actualBoundingBoxAscent - h, y1: y + m.actualBoundingBoxDescent + h });
+          };
+          // a fresh tracker per case: first state at tick 0
+          const scratch = document.createElement('canvas').getContext('2d');
+          W.draw(scratch, part, { now_ms: now, warn: [], limits: {} }, 0);
+          W.draw(scratch, part, { now_ms: now, ...c }, 1, false);
+          boxes.length = 0;
+          W.draw(ctx, part, { now_ms: now, ...c }, tick, false);
+          k.text = text;
+          const bad = [];
+          for (const x of boxes) {
+            if (x.x0 < a || x.x1 > b + 1 || x.y0 < 0 || x.y1 > 78) bad.push(`"${x.s}" out (${x.x0.toFixed(1)}..${x.x1.toFixed(1)}, ${x.y0.toFixed(1)}..${x.y1.toFixed(1)})`);
+          }
+          for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+            const p = boxes[i], q = boxes[j];
+            if (p.x0 < q.x1 + 2 && q.x0 < p.x1 + 2 && p.y0 < q.y1 && q.y0 < p.y1) bad.push(`"${p.s}" overlaps "${q.s}"`);
+          }
+          // the visible columns, as on the deck
+          ctx.fillStyle = 'rgba(255,0,255,.35)'; ctx.fillRect(0, 0, a, 85); ctx.fillRect(b + 1, 0, 84 - b, 85); ctx.fillStyle = 'rgba(0,200,255,.3)'; ctx.fillRect(a, 79, b - a + 1, 6);
+          pics.appendChild(cv);
+          const tag = `${c.name} / ${label} part ${part}`;
+          lines.push(`${tag}: ${bad.length ? bad.join('; ') : 'ok'}`);
+          if (bad.length && !fail) fail = `WARNING FAIL: ${tag}`;
+        }
+      }
+      pics.appendChild(document.createElement('br'));
+    }
+    lines.push(fail || 'WARNING OK');
+    out.textContent = lines.join('\n');
+  } catch (e) {
+    out.textContent = `WARNING FAIL: ${e && e.stack || e}`;
+  }
+})();
+</script>
+</body>
+</html>

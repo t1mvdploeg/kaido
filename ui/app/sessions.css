@@ -1,0 +1,41 @@
+/* The groups at the bottom of the main window (js: sessions.js). #groups (app.css) brings the background, the top line and the scroll;
+   here are the three columns, the rows and the empty groups. Sizes follow the approved design, colours from theme.css. */
+#groups .groups { min-height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; padding: 0 32px 16px; }
+#groups .grp { min-width: 0; display: flex; flex-direction: column; }
+#groups .grp header { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; font: 600 14px/20px var(--cond); color: var(--text-2); }
+#groups .grp header i { width: 8px; height: 8px; flex: none; }
+#groups .grp header b { color: var(--text-3); font-weight: 400; margin-left: 2px; }
+#groups .g-waiting header { color: var(--wait-text); }
+#groups .g-waiting header i { background: var(--wait); }
+#groups .g-busy header i { background: var(--text-2); width: 3px; height: 3px; box-shadow: 5px 0 var(--text-2), 10px 0 var(--text-2); margin-right: 10px; }
+#groups .g-done header i { background: var(--text-3); clip-path: polygon(0 50%, 35% 85%, 100% 10%, 100% 30%, 35% 100%, 0 70%); width: 10px; height: 8px; }
+#groups .empty { flex: 1; min-height: 64px; display: flex; align-items: center; justify-content: center; padding: 0 12px; border-radius: 6px; background: var(--empty); color: var(--text-3); text-align: center; margin-bottom: 4px; }
+
+#groups .sr { width: 100%; height: 76px; display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 0 10px 0 0; border-top: 1px solid var(--line); text-align: left; cursor: pointer; }
+#groups .sr .tx { min-width: 0; }
+#groups .sr .l1, #groups .sr .l2 { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#groups .sr .l1 { font: 16px/20px var(--cond); }
+#groups .sr .l1 b { font-weight: 600; }
+#groups .sr .l2 { font-size: 12px; line-height: 16px; color: var(--text-3); margin-top: 2px; }
+#groups .sr .meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+#groups .sr time { font: 12px/16px var(--ui); color: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#groups .cbar { position: relative; width: 36px; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+#groups .cbar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--text-3); }
+#groups .cbar.hot i { background: var(--hot); }
+#groups .st-waiting .l2 { color: var(--text-2); }
+/* a done row you did not open yet keeps the full name; an opened one is dimmed */
+#groups .st-done .l1 b { color: var(--text-2); }
+#groups .st-done.unseen .l1 b { color: var(--text); }
+#groups .sr:hover { background: var(--btn); border-radius: 6px; border-top-color: transparent; }
+#groups .sr:hover + .sr { border-top-color: transparent; }
+/* the row of the question in the card, and the row whose detail is open (in the colour of its state) */
+#groups .sr.now { background: var(--wait-wash); border-radius: 6px; box-shadow: inset 2px 0 0 var(--wait); border-top-color: transparent; }
+#groups .sr.sel { background: color-mix(in srgb, var(--c) 10%, transparent); border-radius: 6px; box-shadow: inset 2px 0 0 var(--c); border-top-color: transparent; }
+#groups .sr.sel.st-waiting { background: var(--wait-wash); }
+#groups .sr:is(.now, .sel) + .sr { border-top-color: transparent; }
+
+/* more than 9 sessions: lower rows, smaller figures */
+#groups.compact .grp header { height: 38px; }
+#groups.compact .sr { height: 44px; grid-template-columns: 56px minmax(0, 1fr) auto; }
+#groups.compact .sr .l1 { font-size: 14px; line-height: 18px; }
+#groups.compact .sr .l2 { margin-top: 0; }

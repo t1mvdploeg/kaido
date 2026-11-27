@@ -1,0 +1,88 @@
+/* Wardrobe and Projects in Settings. Only var(--…) tokens:
+   the building blocks (.sh .list .set .lb .ctl .seg .in .tag .btn) come from theme.css.
+   A deck stage (the key, the three keys of Projects) stays black in both themes: it is the physical screen. */
+.wardrobe .ward { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 40px; align-items: start; }
+.wardrobe .ward.empty { grid-template-columns: minmax(0, 1fr); }
+.wardrobe .ward.empty .col + .col { display: none; }
+.wardrobe .col, .projects .col { min-width: 0; display: flex; flex-direction: column; }
+.wardrobe .blk + .blk, .projects .blk + .blk { margin-top: 32px; }
+.wardrobe .kast { margin-top: 32px; }
+.wardrobe .kast .gnote { margin-top: 12px; }
+.wardrobe .sh b { color: var(--text); font-weight: 600; }
+.wardrobe .sh code { font: 12px/16px var(--mono); }
+.wardrobe .blk.off { opacity: .45; }
+.wardrobe .none { margin: 12px 0; color: var(--text-3); font-size: 13px; line-height: 1.45; }
+
+/* the projects: a pinned one shows its figure and a pin, the others a dashed square with the shuffle glyph */
+.wardrobe .projs .prj { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; height: 60px; padding: 0 12px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; color: inherit; font: inherit; }
+.wardrobe .prj:hover .tx b { color: var(--text); }
+.wardrobe .prj:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.wardrobe .prj > canvas { margin: 0 auto; }
+.wardrobe .prj .tx { min-width: 0; }
+.wardrobe .prj .tx b { display: block; font: 600 16px/20px var(--cond); color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wardrobe .prj .tx small { display: block; font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wardrobe .prj > .ic { font-size: 14px; color: var(--text-2); }
+.wardrobe .prj.on .tx b { color: var(--text); }
+.wardrobe .prj.on::after { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 2px; border-radius: 1px; background: var(--nav-mark); }
+.wardrobe .rnd { width: 44px; height: 36px; margin: 0 auto; border-radius: 6px; border: 1px dashed var(--auto-dash); display: grid; place-items: center; color: var(--text-3); }
+.wardrobe .rnd .ic { font-size: 16px; }
+.wardrobe .look .lb > b .ic { font-size: 14px; color: var(--text-2); }
+
+/* the preview: three sessions, the key on the deck, and who it is */
+.wardrobe .podium { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.wardrobe .pf { text-align: center; font: 600 14px/18px var(--cond); color: var(--text-2); }
+.wardrobe .pf canvas { margin: 0 auto 4px; }
+.wardrobe .who { margin-left: auto; text-align: right; align-self: center; padding-right: 4px; }
+.wardrobe .who b { display: block; font: 600 20px/24px var(--cond); }
+.wardrobe .who span { display: block; font-size: 12px; line-height: 16px; color: var(--text-3); margin-top: 2px; }
+.wardrobe .onkey { text-align: center; font-size: 12px; line-height: 16px; color: var(--text-3); margin-left: 20px; }
+.wardrobe .onkey canvas { width: 85px; height: 85px; border-radius: 4px; margin: 6px auto 12px; background: var(--deck-bg); box-shadow: 0 0 0 1px var(--deck-key-ring), 0 0 0 6px var(--deck-bg), 0 0 0 7px var(--deck-edge), var(--deck-shadow); }
+
+/* accessories and colours */
+.wardrobe .accs { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.wardrobe .acc { height: 74px; padding: 0 0 6px; border: 0; border-radius: 6px; background: var(--tile); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; font: 12px/16px var(--ui); color: var(--text-3); white-space: nowrap; }
+.wardrobe .acc canvas { margin-bottom: 2px; }
+.wardrobe .acc:not(:disabled):hover { color: var(--text-2); }
+.wardrobe .acc.on { background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 2px var(--accent); }
+.wardrobe .acc:focus-visible, .wardrobe .swc:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wardrobe .acc:disabled, .wardrobe .swc:disabled { cursor: default; }
+.wardrobe .cols-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.wardrobe .swc { width: 28px; height: 28px; border-radius: 50%; border: 0; flex: none; padding: 0; }
+.wardrobe .swc.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+@media (max-width: 1100px) { .wardrobe .ward { grid-template-columns: 220px minmax(0, 1fr); gap: 24px; } }
+
+/* ---------- Projects ---------- */
+.projects .pgrid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: start; }
+@media (max-width: 1100px) { .projects .pgrid { grid-template-columns: minmax(0, 1fr); } }
+.projects .set .ctl { flex-wrap: wrap; }
+.projects .in { min-width: 180px; max-width: 240px; font-size: 14px; }
+.projects .in:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.projects .set.stack .ctl { justify-content: flex-start; }
+.projects .tree { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.projects .tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; height: 40px; border-bottom: 1px solid var(--line); padding-left: calc(var(--d, 0) * 24px); }
+.projects .tr .nm { display: flex; align-items: center; gap: 8px; min-width: 0; font: 14px/20px var(--mono); color: var(--text); white-space: nowrap; }
+.projects .tr .nm > .ic { width: 16px; font-size: 14px; text-align: center; color: var(--text-3); flex: none; }
+.projects .tr.group .nm { font-weight: 700; }
+.projects .tr.group .nm > .ic, .projects .tr.root .nm > .ic { color: var(--text-2); }
+.projects .tr.ignore .nm { color: var(--text-3); }
+.projects .tr .meta, .projects .tr .rl { font: 12px/16px var(--ui); color: var(--text-3); }
+.projects .tr .rl { padding-right: 4px; }
+.projects .tr .v, .projects .tr .e { position: absolute; top: 0; width: 12px; pointer-events: none; }
+.projects .tr .v { bottom: -1px; border-left: 1px solid var(--line-2); }
+.projects .tr .dn { position: absolute; top: 30px; bottom: -1px; border-left: 1px solid var(--line-2); }
+.projects .tr .e { height: 50%; border-left: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); border-bottom-left-radius: 3px; }
+.projects .tr .seg button { height: 24px; padding: 0 10px; font-size: 12px; }
+.projects .seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.projects .seg button.on.auto { background: none; color: var(--text); box-shadow: none; outline: 1px dashed var(--auto-dash); outline-offset: -1px; }
+.projects .counts { display: inline-flex; gap: 12px; }
+.projects .counts span { display: inline-flex; align-items: center; gap: 4px; }
+.projects .counts .ic { font-size: 12px; }
+.projects .counts b { color: var(--text-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.projects .role { display: grid; grid-template-columns: 16px 64px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.projects .role .ic { font-size: 14px; line-height: 20px; color: var(--text-2); text-align: center; }
+.projects .role b { font: 600 14px/20px var(--cond); }
+.projects .role span { color: var(--text-2); font-size: 12px; line-height: 20px; }
+.projects .role .seg { align-self: center; }
+.projects .keys { display: inline-flex; gap: 10px; padding: 10px; background: var(--deck-bg); border-radius: 10px; box-shadow: inset 0 0 0 1px var(--deck-edge), var(--deck-shadow); }
+.projects .keys:empty { display: none; }
+.projects .keys canvas { width: 85px; height: 85px; border-radius: 3px; background: var(--deck-bg); box-shadow: 0 0 0 1px var(--deck-key-ring); }

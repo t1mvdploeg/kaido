@@ -1,0 +1,245 @@
+/* Kaido, the new style (D1). Every colour, font and shared building block lives here; other css files only use var(--…).
+   Two sets of tokens: light and dark. The shell (app.css / main.js) sets <html data-theme="light|dark">; without that
+   attribute the set follows prefers-color-scheme. Canvas code reads the same tokens with getComputedStyle (K.parts.tok).
+   Blue means two things only: the indigo accent (controls) and the sky of busy / Codex (states).
+   Values: the approved accent variant b. */
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --brand: #4f46e5;       /* the box of the logo, the same in both themes */
+  --brand-ink: #ffffff;
+
+  /* surfaces */
+  --bg: #fbfcfe;          /* window */
+  --side: #f2f5fa;        /* the groups at the bottom, the settings nav */
+  --card: #ffffff;
+  --card-on: #fffaf4;     /* the question in front stays warm: the orange edge carries it */
+  --cmd-bg: #f1f4f9;      /* the literal command, a field set into the card */
+  --empty: #eaeef5;       /* an empty group */
+  --btn: #e8edf5;
+  --key-bg: #dfe6f0;
+  --key-text: #2a3c56;
+  --shadow: rgba(16, 36, 62, .10);
+  --scrim: rgba(16, 36, 62, .35);
+
+  --line: #e2e8f2;
+  --line-2: #ccd6e5;
+
+  --text: #10243e;
+  --text-2: #435369;
+  --text-3: #5b6a80;
+
+  /* accent (indigo): controls only, never a figure, a glow or a bar */
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-ink: #ffffff;
+  --accent-key: rgba(255, 255, 255, .22);
+  --accent-text: #4f46e5;
+  --accent-soft: #efeefe;
+  --accent-soft-line: #c9c6f8;
+  --focus: #4f46e5;
+
+  /* states */
+  --wait: #ec7d2c;
+  --wait-text: #b65811;
+  --wait-wash: #fef0e2;
+  --busy: #1593d1;
+  --busy-text: #0b6fa3;
+  --done: #2f9a68;
+  --done-text: #1d7a4e;
+
+  /* the head title: one soft tint per state */
+  --title-wait: #d07a3c;
+  --title-busy: #4893c0;
+  --title-done: #4a9670;
+
+  --approve: #1c7f4f;
+  --approve-ink: #ffffff;
+  --approve-key: rgba(0, 0, 0, .18);
+  --ok-text: #1d7a4e;
+  --no: #d4372b;
+  --no-text: #b72d22;
+  --no-wash: #fbe5e1;
+
+  /* limit and context bars */
+  --track: #e3e9f2;
+  --mark: #7f8ca0;
+  --lim-c5: #ec7d2c;
+  --lim-cw: #d98a30;
+  --lim-xw: #1a9ad8;
+  --hot: #dc3328;
+  --hot-text: #b72d22;
+
+  /* figures: outline, glow per state (colour and strength), busy dots, zz */
+  --fig-outline: #14202f;
+  --glow-wait: #ff9142;  --glow-wait-a: 1.1;
+  --glow-busy: #2fb0ef;  --glow-busy-a: 1.15;
+  --glow-done: #2fa56c;  --glow-done-a: 1.05;
+  --busy-dot-on: #2a3c56;
+  --busy-dot-off: #cbd5e3;
+  --zz-1: #6f9c83;
+  --zz-2: #b4d3c1;
+
+  /* Settings */
+  --badge: var(--wait-text);
+  --badge-ink: #ffffff;
+  --btn-on: var(--accent-soft);
+  --btn-on-text: var(--accent-text);
+  --nav-mark: var(--accent);
+  --sw-off: #cfd8e5;
+  --sw-off-knob: #ffffff;
+  --sw-knob-shadow: rgba(16, 36, 62, .22);
+  --sw-on: var(--accent);
+  --sw-on-knob: #ffffff;
+  --field: #ffffff;
+  --seg-bg: #eef2f8;
+  --seg-on: var(--accent-soft);
+  --seg-on-text: var(--accent-text);
+  --seg-on-shadow: inset 0 0 0 1px var(--accent-soft-line);
+  --auto-dash: #8f9bb0;
+  --tile: #f0f3f8;
+  --tile-on: #ffffff;
+  --stage: var(--side);
+
+  /* the deck preview stays black: it is the physical screen */
+  --deck-bg: #0c0c0e;
+  --deck-edge: #2b2a2e;
+  --deck-key-ring: rgba(255, 255, 255, .10);
+  --deck-shadow: 0 1px 2px rgba(16, 36, 62, .18), 0 6px 16px rgba(16, 36, 62, .14);
+}
+
+/* dark: the same names. Written twice (media query for "System", attribute for a chosen theme): plain css cannot share a block */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0b0e14; --side: #0e121a; --card: #121722; --card-on: #17140f; --cmd-bg: #04060a;
+    --empty: rgba(255, 255, 255, .025); --btn: rgba(255, 255, 255, .07);
+    --key-bg: rgba(255, 255, 255, .10); --key-text: rgba(255, 255, 255, .82);
+    --shadow: rgba(0, 0, 0, 0); --scrim: rgba(0, 0, 0, .55);
+    --line: rgba(255, 255, 255, .08); --line-2: rgba(255, 255, 255, .14);
+    --text: #eceef3; --text-2: #a3a9b7; --text-3: #838b9b;
+    --accent: #5b55f2; --accent-hover: #6b66ff; --accent-text: #a9a5ff;
+    --accent-soft: rgba(107, 102, 255, .18); --accent-soft-line: rgba(169, 165, 255, .45); --focus: #8f8aff;
+    --wait: #ffa05a; --wait-text: #ffa766; --wait-wash: rgba(255, 160, 90, .08);
+    --busy: #3fbcf5; --busy-text: #6fcdf7; --done: #3fae7a; --done-text: #6fd3a0;
+    --title-wait: #ffb27f; --title-busy: #93d3f5; --title-done: #93d8b2;
+    --approve: #3fae7a; --approve-ink: #03200f; --approve-key: rgba(0, 0, 0, .2); --ok-text: #6fd3a0;
+    --no: rgba(255, 69, 58, .55); --no-text: #ff8a82; --no-wash: rgba(255, 69, 58, .16);
+    --track: rgba(255, 255, 255, .08); --mark: rgba(236, 238, 243, .45);
+    --lim-c5: #ff9a4f; --lim-cw: #ffb36b; --lim-xw: #3fbcf5; --hot: #ff453a; --hot-text: #ff8a82;
+    --fig-outline: #07070a;
+    --glow-wait: #ff9e5c; --glow-wait-a: .75; --glow-busy: #38bdf8; --glow-busy-a: .8; --glow-done: #3fae7a; --glow-done-a: .7;
+    --busy-dot-on: #d6d9e0; --busy-dot-off: #363b47; --zz-1: #5d7a6a; --zz-2: #a7c4b3;
+    --sw-off: rgba(255, 255, 255, .20); --sw-off-knob: #d6d9e0; --sw-knob-shadow: rgba(0, 0, 0, 0);
+    --field: rgba(255, 255, 255, .04); --seg-bg: rgba(255, 255, 255, .05); --auto-dash: #5d6574;
+    --tile: rgba(255, 255, 255, .05); --tile-on: rgba(255, 255, 255, .10);
+    --deck-edge: rgba(255, 255, 255, .12); --deck-shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0e14; --side: #0e121a; --card: #121722; --card-on: #17140f; --cmd-bg: #04060a;
+  --empty: rgba(255, 255, 255, .025); --btn: rgba(255, 255, 255, .07);
+  --key-bg: rgba(255, 255, 255, .10); --key-text: rgba(255, 255, 255, .82);
+  --shadow: rgba(0, 0, 0, 0); --scrim: rgba(0, 0, 0, .55);
+  --line: rgba(255, 255, 255, .08); --line-2: rgba(255, 255, 255, .14);
+  --text: #eceef3; --text-2: #a3a9b7; --text-3: #838b9b;
+  --accent: #5b55f2; --accent-hover: #6b66ff; --accent-text: #a9a5ff;
+  --accent-soft: rgba(107, 102, 255, .18); --accent-soft-line: rgba(169, 165, 255, .45); --focus: #8f8aff;
+  --wait: #ffa05a; --wait-text: #ffa766; --wait-wash: rgba(255, 160, 90, .08);
+  --busy: #3fbcf5; --busy-text: #6fcdf7; --done: #3fae7a; --done-text: #6fd3a0;
+  --title-wait: #ffb27f; --title-busy: #93d3f5; --title-done: #93d8b2;
+  --approve: #3fae7a; --approve-ink: #03200f; --approve-key: rgba(0, 0, 0, .2); --ok-text: #6fd3a0;
+  --no: rgba(255, 69, 58, .55); --no-text: #ff8a82; --no-wash: rgba(255, 69, 58, .16);
+  --track: rgba(255, 255, 255, .08); --mark: rgba(236, 238, 243, .45);
+  --lim-c5: #ff9a4f; --lim-cw: #ffb36b; --lim-xw: #3fbcf5; --hot: #ff453a; --hot-text: #ff8a82;
+  --fig-outline: #07070a;
+  --glow-wait: #ff9e5c; --glow-wait-a: .75; --glow-busy: #38bdf8; --glow-busy-a: .8; --glow-done: #3fae7a; --glow-done-a: .7;
+  --busy-dot-on: #d6d9e0; --busy-dot-off: #363b47; --zz-1: #5d7a6a; --zz-2: #a7c4b3;
+  --sw-off: rgba(255, 255, 255, .20); --sw-off-knob: #d6d9e0; --sw-knob-shadow: rgba(0, 0, 0, 0);
+  --field: rgba(255, 255, 255, .04); --seg-bg: rgba(255, 255, 255, .05); --auto-dash: #5d6574;
+  --tile: rgba(255, 255, 255, .05); --tile-on: rgba(255, 255, 255, .10);
+  --deck-edge: rgba(255, 255, 255, .12); --deck-shadow: none;
+}
+
+/* letters */
+:root {
+  --ui: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --cond: "Bahnschrift SemiCondensed", Bahnschrift, "Segoe UI", sans-serif;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+  --ic: "Segoe Fluent Icons", "Segoe MDL2 Assets";
+}
+/* the Sidekicks (pets.css) still read these old names; they are always dark, so the values are fixed */
+:root { --label-2: rgba(235, 235, 245, .7); --danger-text: #ff8a82; --danger-soft: rgba(255, 69, 58, .14); }
+
+/* ---------- shared building blocks (sizes from main-d1-wachtrij/stage.css and settings-nieuw/stage.css) ---------- */
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--text); font: 14px/20px var(--ui); background: var(--bg); }
+.ic { font: normal 16px/1 var(--ic); font-style: normal; }
+kbd { font: 600 12px/1 var(--ui); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 4px; display: inline-grid; place-items: center; background: var(--key-bg); color: var(--key-text); }
+em { font-style: normal; color: var(--text-3); font-weight: 400; }
+canvas { display: block; image-rendering: pixelated; }
+
+.btn { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; display: inline-flex; align-items: center; gap: 8px; font: 600 14px/1 var(--ui); color: var(--text); background: var(--btn); white-space: nowrap; cursor: default; }
+.btn:has(kbd) { padding-right: 8px; }
+.btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.btn.prim { background: var(--accent); color: var(--accent-ink); }
+.btn.prim:hover { background: var(--accent-hover); }
+.btn.prim kbd { background: var(--accent-key); color: var(--accent-ink); }
+.btn.ok { background: var(--approve); color: var(--approve-ink); }
+.btn.ok kbd { background: var(--approve-key); color: var(--approve-ink); }
+.btn.no { background: none; color: var(--no-text); box-shadow: inset 0 0 0 1px var(--no); }
+.btn.no kbd { background: var(--no-wash); color: var(--no-text); }
+.btn.ghost { background: none; color: var(--text-2); }
+.btn.icon { width: 32px; padding: 0; justify-content: center; }
+.btn.on { background: var(--btn-on); color: var(--btn-on-text); }
+.btn:disabled, .btn[disabled] { opacity: .4; }
+/* a key press the 500 ms wait swallowed: the buttons blink once */
+.btn.wait { animation: kwait .45s ease-out; }
+@keyframes kwait { 0%, 60% { box-shadow: 0 0 0 3px var(--text-3); } 100% { box-shadow: 0 0 0 3px transparent; } }
+
+/* limit bar: K.parts.limBar(key); fill from --lim-*, red from the warning, a mark on the threshold */
+.lim { width: 188px; }
+.lim .t { display: flex; justify-content: space-between; font: 600 14px/18px var(--cond); color: var(--text-2); }
+.lim .t b { color: var(--text); font-variant-numeric: tabular-nums; }
+.lim.hot .t b { color: var(--hot-text); }
+.lim .bar { position: relative; height: 6px; border-radius: 3px; background: var(--track); margin: 6px 0; }
+.lim .bar b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.lim .bar i { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--mark); box-shadow: 0 0 0 1px var(--bg); }
+.lim .rs { font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; }
+
+/* Settings lists: section head, row (label left, control right), switch, segmented choice, slider, field, literal command */
+.sh { height: 28px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 600 14px/20px var(--cond); color: var(--text-2); }
+.sh .r { display: inline-flex; align-items: center; gap: 6px; font: 12px/16px var(--ui); color: var(--text-3); white-space: nowrap; }
+.list { border-top: 1px solid var(--line); }
+.gnote, .cap2 { margin: 12px 0 0; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; min-height: 64px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.set.stack { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 0 16px; }
+.set.off .lb, .set.off .ctl { opacity: .45; }
+.lb { min-width: 0; }
+.lb > b { display: flex; align-items: center; gap: 6px; font: 600 16px/20px var(--cond); }
+.lb > b kbd { font-family: var(--ui); }
+.lb small { display: block; font-size: 12px; line-height: 16px; color: var(--text-3); margin-top: 2px; }
+.ctl { display: flex; align-items: center; gap: 12px; }
+.sw { width: 40px; height: 22px; border-radius: 11px; background: var(--sw-off); position: relative; flex: none; border: 0; padding: 0; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--sw-off-knob); box-shadow: 0 1px 2px var(--sw-knob-shadow); }
+.sw.on { background: var(--sw-on); }
+.sw.on::after { left: 21px; background: var(--sw-on-knob); box-shadow: none; }
+.sw:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rng { display: flex; align-items: center; gap: 14px; }
+.rng .tr { position: relative; width: 180px; height: 6px; border-radius: 3px; background: var(--track); }
+.rng .tr b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--text-2); }
+.rng .tr i { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 3px var(--bg); }
+.rng .tr u { position: absolute; top: 12px; font: 12px/16px var(--ui); color: var(--text-3); text-decoration: none; transform: translateX(-50%); }
+.seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 6px; background: var(--seg-bg); box-shadow: inset 0 0 0 1px var(--line); flex: none; }
+.seg button { height: 28px; padding: 0 12px; border: 0; border-radius: 4px; background: none; color: var(--text-2); font: 600 14px/1 var(--ui); white-space: nowrap; }
+.seg button.on { background: var(--seg-on); color: var(--seg-on-text); box-shadow: var(--seg-on-shadow); }
+.unit { color: var(--text-3); font-size: 12px; }
+.in { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--field); box-shadow: inset 0 0 0 1px var(--line-2); font: 14px/32px var(--mono); color: var(--text); white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; }
+.in.ph { color: var(--text-3); }
+.in .ic { font-size: 14px; color: var(--text-3); }
+.in.grow { flex: 1; min-width: 0; }
+.cmd { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 6px; background: var(--cmd-bg); box-shadow: inset 0 0 0 1px var(--line); }
+.cmd .tool { font: 12px/20px var(--ui); color: var(--text-3); flex: none; }
+.cmd code { font: 14px/20px var(--mono); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 4px; background: var(--wait-wash); color: var(--wait-text); font: 600 12px/1 var(--ui); }
+.tag.grey { background: var(--btn); color: var(--text-3); }

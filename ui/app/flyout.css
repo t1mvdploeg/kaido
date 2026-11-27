@@ -1,0 +1,86 @@
+/* Flyout: head, the bubble with the asker on a floor (or up to three sleepers),
+   the other sessions as rows, three limit bars, the foot. Colours only from theme.css. The window's height follows the content
+   (flyout.js reports it to shell.rs); on a low work area only the list scrolls. */
+.fly { width: 100%; max-height: 100vh; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line-2); display: flex; flex-direction: column; overflow: hidden; }
+.fly [hidden] { display: none; }
+
+/* ---- head ---- */
+.fly .top { height: 52px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 10px 0 16px; }
+.fly .top .logo { display: grid; flex: none; }
+.fly .top b { font: 600 16px/1 var(--ui); }
+.fly .top .sp { flex: 1; }
+
+/* ---- the bubble: a light card with a 2 px rim in the waiting colour, clipped corners and a stepped tail ---- */
+.fly .scene { flex: none; }
+.fly .bubble { position: relative; z-index: 2; margin: 4px 16px 0; }
+.fly .bubble .rim, .fly .bubble .inner { clip-path: polygon(2px 0, calc(100% - 2px) 0, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0 calc(100% - 2px), 0 2px); }
+.fly .bubble .rim { background: var(--wait); padding: 2px; }
+.fly .bubble .inner { background: var(--card-on); padding: 12px 14px 14px; }
+.fly .bubble .tail { position: absolute; left: calc(50% - 2px); top: calc(100% - 2px); image-rendering: pixelated; }
+.fly .bubble.kb { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fly .bubble.nokeys kbd { display: none; }
+.fly .bubble .who { display: flex; justify-content: space-between; gap: 16px; font: 600 14px/20px var(--cond); white-space: nowrap; }
+.fly .bubble .who > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+.fly .bubble .who b { font-weight: 600; }
+.fly .bubble .age { color: var(--text-3); font-weight: 400; }
+.fly .bubble .nx { flex: none; display: inline-flex; gap: 6px; align-items: center; color: var(--text-3); font-weight: 400; }
+.fly .bubble .q { margin: 2px 0 12px; font: 600 20px/26px var(--cond); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; } /* a long question stays in the bubble */
+.fly .bubble .cmd { flex-direction: row; align-items: baseline; gap: 12px; padding: 9px 12px; box-shadow: inset 0 0 0 1px var(--line-2); }
+.fly .bubble .cmd code { min-width: 0; white-space: normal; word-break: break-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; } /* 4000 characters end in ... */
+.fly .bubble .acts { display: flex; gap: 8px; margin-top: 14px; }
+.fly .bubble .acts .btn { flex: 1; justify-content: center; min-width: 0; }
+.fly .bubble .acts .ghost { flex: none; }
+
+/* ---- the floor: a band with a line where the feet stand and the name under it ---- */
+.fly .floor { position: relative; background: var(--side); border-bottom: 1px solid var(--line); }
+.fly .floor .ln { position: absolute; left: 16px; right: 16px; height: 1px; background: var(--line-2); }
+.fly .floor .nm { font: 600 14px/18px var(--cond); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fly .floor .nm.bk { color: var(--text-2); }
+.fly .floor.ask { height: 128px; display: flex; justify-content: center; }
+.fly .floor.ask canvas { position: relative; top: -42px; flex: none; } /* the canvas has air above the hat; the foot (140 px in it) lands on the line, the hat stays clear of the tail */
+.fly .floor.ask .ln { top: 98px; }
+.fly .floor.ask .nm { position: absolute; left: 16px; right: 16px; top: 106px; }
+.fly .floor.calm { display: flex; justify-content: center; padding: 0 16px; height: 124px; }
+.fly .floor.calm .fig { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.fly .floor.calm .fig canvas { flex: none; }
+.fly .floor.calm .fig .nm { width: 100%; margin-top: 4px; }
+.fly .floor.calm .ln { top: 92px; } /* the 92 px foot of an 'fq' figure */
+.fly .empty { padding: 20px 16px 24px; background: var(--side); border-bottom: 1px solid var(--line); }
+.fly .empty b { display: block; font: 600 16px/20px var(--cond); }
+.fly .empty p { margin: 4px 0 0; color: var(--text-2); font-size: 12px; line-height: 16px; }
+.fly.low .floor, .fly.low .bubble .tail { display: none; } /* a low work area: the list gets the room */
+.fly.low .bubble .q { -webkit-line-clamp: 2; }
+
+/* ---- the other sessions: only this part scrolls; paler and greyer while a question waits ---- */
+.fly .slist { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 0 8px; }
+.fly .slist.dim { opacity: .55; filter: saturate(.4); }
+.fly .rows { display: flex; flex-direction: column; }
+.fly .row { flex: none; width: 100%; height: 36px; display: grid; grid-template-columns: 16px minmax(0, 1fr) 64px; gap: 12px; align-items: center; padding: 0 8px; border-top: 1px solid var(--line); text-align: left; }
+.fly .row:first-child { border-top-color: transparent; }
+.fly .row:hover { background: var(--card); }
+.fly .row.kb { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent-soft-line); border-radius: 6px; }
+.fly .row:focus-visible { outline-offset: -2px; }
+.fly .row .nm { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fly .row .nm b { font-weight: 400; }
+.fly .row.st-done:not(.unseen) .nm b { color: var(--text-2); } /* a done session you have seen steps back */
+.fly .row time { text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fly .mk { display: inline-flex; gap: 2px; align-items: center; justify-content: center; width: 16px; font-style: normal; }
+.fly .mk.w::before { content: ""; width: 8px; height: 8px; background: var(--wait); } /* needs you */
+.fly .mk.b b { width: 3px; height: 3px; background: var(--text-3); } /* working */
+.fly .mk.d { color: var(--text-3); } /* done: the tick glyph */
+.fly .more { width: 100%; height: 32px; display: flex; align-items: center; padding-left: 36px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 12px; text-align: left; }
+.fly .more:hover { color: var(--text-2); }
+
+/* ---- limits: name and reset on one line, percentage right, the track under it ---- */
+.fly .bars { display: grid; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--line); }
+.fly .lim { width: auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "n rs p" "bar bar bar"; column-gap: 8px; align-items: baseline; }
+.fly .lim .t { display: contents; }
+.fly .lim .t span { grid-area: n; color: var(--text); }
+.fly .lim .t b { grid-area: p; }
+.fly .lim .rs { grid-area: rs; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fly .lim .bar { grid-area: bar; margin: 4px 0 0; }
+
+/* ---- foot and notes ---- */
+.fly .foot { display: flex; gap: 8px; padding: 0 16px 16px; }
+.fly .foot .btn { flex: 1; justify-content: center; }
+.fly .note { margin: 0; padding: 8px 16px 0; color: var(--no-text); font-size: 12px; line-height: 16px; }

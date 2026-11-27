@@ -1,0 +1,89 @@
+/* The middle (queue.js). Sizes follow the approved design, colours only from theme.css tokens.
+   Radii 4 keys, 6 controls, 10 cards. The side column keeps the height of the card (contain: size); queue.js decides how many answers fit. */
+.q-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; padding: 20px 32px; }
+.q-setup { padding: 0; min-height: 0; } /* .setup-grid (new.css) brings its own padding */
+
+/* the question in front */
+.q-card { display: grid; grid-template-columns: 196px minmax(0, 1fr); background: var(--card-on); border-radius: 10px; box-shadow: inset 0 0 0 2px var(--wait); overflow: hidden; --rh: 72px; min-height: calc(28px + var(--nx, 0) * var(--rh) + 12px + 30px); } /* tall enough for the header, the rows of Next (queue.js sets --nx, at most 3) and Today beside it */
+.q-fg { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 6px; }
+.q-ag { font: 600 14px/18px var(--cond); color: var(--text-2); text-align: center; margin-top: 4px; }
+.q-ag span { display: block; }
+.q-ag .q-ctx { font: 12px/16px var(--ui); color: var(--text-3); }
+.q-in { min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 18px 28px 20px 4px; }
+.q-who { display: flex; align-items: center; gap: 10px; font: 600 14px/20px var(--cond); white-space: nowrap; }
+.q-nmx { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.q-age { color: var(--text-3); font-weight: 400; }
+.q-nx { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; color: var(--text-3); font-weight: 400; }
+.q-q { font: 600 28px/34px var(--cond); margin: 6px 0 2px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } /* a long line gives way, Open window stays in view */
+.q-why { color: var(--text-2); margin-bottom: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-cmd { display: flex; align-items: baseline; gap: 12px; padding: 10px 14px; border-radius: 6px; background: var(--cmd-bg); box-shadow: inset 0 0 0 1px var(--line-2); }
+.q-why[hidden] + .q-cmd { margin-top: 12px; }
+.q-tool { font: 12px/20px var(--ui); color: var(--text-3); flex: none; }
+.q-cmd code { font: 16px/22px var(--mono); color: var(--text); overflow-wrap: anywhere; word-break: break-all; min-width: 0; max-height: 88px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--text-3) transparent; background: linear-gradient(var(--cmd-bg), var(--cmd-bg)) 0 100% / 100% 20px no-repeat local, linear-gradient(to top, color-mix(in srgb, var(--text) 30%, transparent), transparent) 0 100% / 100% 20px no-repeat scroll; } /* fade at the foot while there is more below; gone at the end */ /* a command of 4000 characters scrolls, it does not push the buttons away */
+.q-cwd { font: 12px/16px var(--mono); color: var(--text-3); margin: 6px 0 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-acts { display: flex; gap: 8px; margin-top: 16px; }
+.q-acts .ghost { margin-left: auto; }
+.q-note { margin: 8px 0 0; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.q-note:empty { display: none; }
+.q-note.err { color: var(--hot-text); }
+
+/* the side column: Next (the queue), then the last answers, then today */
+.q-side { min-width: 0; min-height: 0; contain: size; display: flex; flex-direction: column; }
+.q-nextbox, .q-ansbox { min-height: 0; overflow: hidden; }
+.q-nextbox { flex: 0 1 auto; margin-bottom: 12px; }
+.q-sh { height: 28px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 600 14px/20px var(--cond); color: var(--text-2); }
+.q-sh b { color: var(--text); margin-left: 4px; }
+.q-sh.wn, .q-sh.wn b { color: var(--wait-text); }
+.q-sh .q-r { display: inline-flex; align-items: center; gap: 6px; font: 12px/16px var(--ui); color: var(--text-3); white-space: nowrap; }
+.q-list { border-top: 1px solid var(--line); }
+.q-l1 { display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; }
+.q-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 14px/20px var(--cond); }
+.q-nm b { font-weight: 600; }
+.q-l1 time { flex: none; font: 12px/20px var(--ui); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.q-l2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 18px; color: var(--text-3); }
+.q-l2 code { font: 12px/18px var(--mono); }
+
+.q-nxt { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; align-items: end; height: 72px; padding: 0 8px 0 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.q-nxt canvas { align-self: end; }
+.q-nxt .q-tx { align-self: center; min-width: 0; }
+.q-nxt .q-l2 { display: flex; gap: 8px; align-items: baseline; }
+.q-qt { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text); font: 600 14px/18px var(--cond); }
+/* the command keeps at least its first 18 characters; a long title gives way first */
+.q-nxt .q-l2 code { flex: 1 1 0; min-width: 18ch; overflow: hidden; text-overflow: ellipsis; }
+.q-nxt.first { background: linear-gradient(90deg, var(--wait-wash), transparent 70%); }
+
+.q-ans { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: center; height: 48px; padding-right: 8px; border-bottom: 1px solid var(--line); }
+.q-ans > .ic { font-size: 12px; text-align: center; }
+.q-ans.ok > .ic { color: var(--ok-text); }
+.q-ans.no > .ic { color: var(--no-text); }
+.q-ans .q-tx { min-width: 0; }
+.q-v { margin-left: 8px; color: var(--text-3); }
+.q-ans.no .q-v { color: var(--no-text); }
+
+.q-today { display: flex; gap: 16px; align-items: baseline; margin-top: auto; padding-top: 10px; color: var(--text-3); font-size: 12px; }
+.q-today span:first-child { margin-right: auto; }
+.q-today b { font: 600 16px/20px var(--cond); color: var(--text); }
+
+/* calm: the sleepers on one floor, the numbers of the day under them */
+.q-day { min-width: 0; min-height: 263px; /* room for the four latest answers beside it, as in the mockup */ display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+.q-naps { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.q-nap { min-width: 0; text-align: center; overflow: hidden; }
+.q-nap canvas { margin: 0 0 0 50%; transform: translateX(-50%); max-width: none; } /* stays centred when the column is narrower than the canvas */
+.q-nap .q-nm { font: 16px/20px var(--cond); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-ln { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-nap time { display: block; font-size: 12px; line-height: 16px; color: var(--text-3); margin-top: 2px; }
+.q-nums { display: flex; gap: 48px; flex-wrap: wrap; }
+.q-nums b { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 600 24px/30px var(--cond); font-variant-numeric: tabular-nums; }
+.q-nums span { display: block; font-size: 12px; line-height: 16px; color: var(--text-3); }
+
+/* 10 sessions or more: the middle gets lower */
+#mid.compact .q-day { min-height: 0; }
+#mid.compact .q-grid { padding: 12px 32px; }
+#mid.compact .q-card { grid-template-columns: 150px minmax(0, 1fr); --rh: 52px; }
+#mid.compact .q-in { padding: 12px 20px 14px 0; }
+#mid.compact .q-q { font-size: 20px; line-height: 26px; margin: 2px 0 10px; }
+#mid.compact .q-why, #mid.compact .q-cwd { display: none; }
+#mid.compact .q-cmd { padding: 7px 12px; margin-top: 0; }
+#mid.compact .q-cmd code { font-size: 14px; line-height: 20px; max-height: 60px; }
+#mid.compact .q-acts { margin-top: 12px; }
+#mid.compact .q-nxt { grid-template-columns: 52px minmax(0, 1fr); height: 52px; }

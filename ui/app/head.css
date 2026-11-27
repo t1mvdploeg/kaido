@@ -1,0 +1,13 @@
+/* The head (head.js): the sentence on the left, the three limit bars on the right. Sizes from main-d1-wachtrij/stage.css.
+   The title tints per part (--title-*); a part that is 0 keeps the plain text colour. */
+#head { display: flex; align-items: center; justify-content: space-between; gap: 40px; padding: 0 32px; }
+.h-sum { min-width: 0; }
+.h-title { display: block; font: 600 28px/34px var(--cond); white-space: nowrap; }
+.h-title i { font-style: normal; color: var(--text-3); margin: 0 10px; font-weight: 400; }
+.h-title.none > :not(.h-w) { display: none; }
+.h-title .h-w.on { color: var(--title-wait); }
+.h-title .h-b.on { color: var(--title-busy); }
+.h-title .h-d.on { color: var(--title-done); }
+.h-sub { display: block; color: var(--text-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h-lims { display: flex; gap: 28px; flex: none; }
+@media (max-width: 1100px) { #head { gap: 24px; } .h-title { font-size: 24px; line-height: 30px; } .h-lims { gap: 16px; } .h-lims .lim { width: 148px; } }

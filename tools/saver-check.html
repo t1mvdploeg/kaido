@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Saver check</title></head>
+<body>
+<pre id="result">running</pre>
+<!-- every screensaver changes at most 6 keys per frame, with the house cast and with every accessory on both figures -->
+<script src="../ui/figures/clawd.js"></script>
+<script src="../ui/figures/codex.js"></script>
+<script src="../ui/render.js"></script>
+<script src="../ui/deck/saver.js"></script>
+<script>
+(() => {
+  const out = document.getElementById('result');
+  try {
+    const { KINDS, HOUSE, loop, changes } = window.KaidoSaver;
+    const { ACCESSORIES } = window.KaidoRender;
+    const lines = [];
+    for (const { id } of KINDS) {
+      const c = changes(id);
+      lines.push(`${id}: loop ${loop(id)}, avg ${c.avg.toFixed(2)}, max ${c.max}, per frame ${c.perFrame.join(' ')}`);
+    }
+    let fail = null;
+    for (const { id } of KINDS) {
+      for (const agent of ['claude', 'codex']) {
+        let worst = { max: -1 };
+        for (const accessory of [...ACCESSORIES, 'none']) {
+          const { max } = changes(id, HOUSE.map(h => ({ ...h, agent, name: agent === 'claude' ? 'Clawd' : 'Codex', accessory })));
+          if (max > worst.max) worst = { max, accessory };
+          if (max > 6 && !fail) fail = `SAVER FAIL: ${id} ${agent} ${accessory} ${max}`;
+        }
+        lines.push(`${id} ${agent}: highest max ${worst.max} (${worst.accessory})`);
+      }
+    }
+    lines.push(fail || 'SAVER OK');
+    out.textContent = lines.join('\n');
+  } catch (e) {
+    out.textContent = `SAVER FAIL: ${e && e.message || e}`;
+  }
+})();
+</script>
+</body>
+</html>

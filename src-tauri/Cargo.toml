@@ -1,0 +1,50 @@
+[package]
+name = "kaido"
+version = "0.1.0"
+description = "Your Claude Code and Codex sessions as figures on a Mirabox deck"
+authors = ["Tim van der Ploeg"]
+edition = "2024"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "kaido_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+kaido-deck = { path = "../crates/kaido-deck" }
+ureq = "3"
+base64 = "0.22"
+tauri-plugin-notification = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Com", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Accessibility", "Win32_System_Variant", "Win32_Security", "Win32_Security_Cryptography", "Win32_Media_Audio", "Win32_UI_Shell", "Win32_System_SystemInformation", "Win32_System_Time"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+tauri = { version = "2", features = ["tray-icon", "image-png"] } # Image::from_bytes for the template icon
+security-framework = "3"
+# Sidekicks window: show without focus, move, click-through (versions as tao already pulls in)
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSWindow", "NSPanel", "NSScreen", "NSResponder", "objc2-core-foundation"] }
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std"] }
+dispatch2 = "0.3"
+
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

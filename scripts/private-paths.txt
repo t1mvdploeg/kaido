@@ -1,0 +1,16 @@
+HANDOFF.md
+CLAUDE.md
+NACHTRUN.md
+mockups/
+docs/superpowers/
+docs/nachtrun/
+docs/spike/
+docs/design-kritiek-2026-11-11.md
+docs/bronnen-sessiegegevens.md
+docs/codex-sessies.md
+docs/goedkeuren-via-hooks.md
+docs/opstartplaatje.md
+docs/venster-vinden.md
+.superpowers/
+private/
+tools/figure-parity.html

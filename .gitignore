@@ -1,0 +1,15 @@
+.claude/settings.local.json
+node_modules/
+.env
+src-tauri/target/
+src-tauri/gen/
+crates/*/target/
+crates/*/Cargo.lock
+.superpowers/
+
+# Private, kept in kaido-private
+HANDOFF.md
+CLAUDE.md
+NACHTRUN.md
+private/
+.superpowers/

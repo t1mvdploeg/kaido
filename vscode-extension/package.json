@@ -1,0 +1,17 @@
+{
+  "name": "kaido-vscode",
+  "displayName": "Kaido",
+  "description": "Lets Kaido show the terminal of a session.",
+  "version": "0.1.0",
+  "publisher": "timvdploeg",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "extensionKind": ["ui"],
+  "scripts": {
+    "test": "node --test",
+    "package": "npx --yes @vscode/vsce package --no-dependencies --allow-missing-repository --skip-license --out kaido-vscode.vsix"
+  }
+}

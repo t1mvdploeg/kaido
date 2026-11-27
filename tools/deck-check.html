@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Deck check</title></head>
+<body>
+<pre id="result">running</pre>
+<!-- How many keys change per frame in every picture the deck shows. Above 6 the deck stops reporting presses;
+     the driver (deck/device.rs, KEYS_PER_WINDOW) then spreads the keys over the next frames. -->
+<script src="../ui/figures/clawd.js"></script>
+<script src="../ui/figures/codex.js"></script>
+<script src="../ui/render.js"></script>
+<script src="../ui/deck/strip.js"></script>
+<script src="../ui/deck/warning.js"></script>
+<script src="../ui/deck/saver.js"></script>
+<script src="../ui/app/data.js"></script>
+<script>
+(() => {
+  const out = document.getElementById('result');
+  const R = window.KaidoRender, St = window.KaidoStrip, V = window.KaidoSaver, Wn = window.KaidoWarning;
+  const c = document.createElement('canvas'); c.width = c.height = 85; const ctx = c.getContext('2d', { willReadFrequently: true });
+  const hash = () => { const d = new Uint32Array(ctx.getImageData(0, 0, 85, 85).data.buffer); let h = 2166136261; for (let k = 0; k < d.length; k++) h = Math.imul(h ^ d[k], 16777619); return h; };
+  const s = (agent, state, name) => ({ kind: 'session', agent, state, name });
+  const B = { kind: 'blank' };
+  const many = (state) => Array.from({ length: 18 }, (_, i) => i % 6 === 4 ? (i === 4 ? { kind: 'control', icon: 'waiting', label: '6 waiting', sub: 'p0', active: true } : B)
+    : i % 6 === 5 ? B : s(i % 2 ? 'codex' : 'claude', typeof state === 'function' ? state(i) : state, 'p' + i));
+  function run(name, view, ticks, state, settings) {
+    const prints = [];
+    for (let t = 0; t < ticks; t++) {
+      const v = view(t);
+      prints.push(v.slots.map((slot, i) => {
+        ctx.clearRect(0, 0, 85, 85);
+        if (state && i % 6 === 5 && Wn.draw(ctx, (i - 5) / 6, state, t, !v.saver)) return hash();
+        if (v.saver) V.draw(ctx, i, v.saver);
+        else if (slot.kind === 'widget') St.draw(ctx, slot.id, slot.part, St.data(state, settings), t);
+        else R.drawSlot(ctx, slot, t, v.flash && v.flash.slot === i ? v.flash.age : null);
+        return hash();
+      }));
+    }
+    const per = prints.slice(1).map((row, t) => row.filter((h, i) => h !== prints[t][i]).length);
+    return { name, max: Math.max(...per), avg: per.reduce((a, b) => a + b, 0) / per.length };
+  }
+  function go(state) {
+    const fixed = v => t => ({ ...v, tick: t });
+    const results = [
+      run('overview (demo)', fixed(R.DEMO_VIEW), 36),
+      run('overview 12 busy', fixed({ ...R.DEMO_VIEW, slots: many('busy') }), 36),
+      run('overview 12 waiting', fixed({ ...R.DEMO_VIEW, slots: many('waiting') }), 36),
+      run('overview 12 mixed', fixed({ ...R.DEMO_VIEW, slots: many(i => ['busy', 'waiting', 'done'][i % 3]) }), 36),
+      run('submap', fixed(R.DEMO_PAGE), 36),
+      run('submap codex', fixed(R.DEMO_CODEX_PAGE), 36),
+      run('picker', fixed(R.DEMO_PICKER), 36),
+      run('agent page', fixed(R.DEMO_AGENT), 36),
+      run('transitions', R.DEMO_TRANSITIONS, 72),
+      ...St.WIDGETS.map(w => run(`widget ${w.id} (on demo overview)`, fixed({ ...R.DEMO_VIEW, slots: R.DEMO_VIEW.slots.map((x, i) => i % 6 === 5 ? { kind: 'widget', id: w.id, part: (i - 5) / 6 } : x) }), 72, state, {})),
+      ...V.KINDS.map(k => ({ name: `screensaver ${k.id}`, ...V.changes(k.id) })),
+      run('limit warning (flashing)', fixed({ ...R.DEMO_VIEW, slots: R.DEMO_VIEW.slots }), 36, { ...state, warn: ['claude_five'] }),
+    ];
+    const over = results.filter(r => r.max > 6);
+    out.textContent = results.map(r => `${r.max > 6 ? '!!' : '  '} ${r.name}: max ${r.max}, avg ${r.avg.toFixed(2)}`).join('\n')
+      + `\n${over.length ? `DECK OVER 6: ${over.map(r => r.name).join(', ')} (the driver spreads these)` : 'DECK OK'}`;
+  }
+  try {
+    const app = window.KaidoApp; let done = false;
+    app.onState(st => { if (!done) { done = true; go({ ...st, warn: [] }); } });
+  } catch (e) { out.textContent = `DECK FAIL: ${e && e.stack || e}`; }
+})();
+</script>
+</body>
+</html>

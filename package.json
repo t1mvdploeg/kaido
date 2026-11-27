@@ -1,0 +1,16 @@
+{
+  "name": "kaido",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tauri dev --no-dev-server",
+    "dev:mac": "tauri dev --no-dev-server --runner \"$PWD/scripts/dev-mac.sh\"",
+    "build": "tauri build",
+    "test": "cargo test --manifest-path crates/kaido-deck/Cargo.toml && cargo test --manifest-path src-tauri/Cargo.toml && node --test ui/app/askkeys.test.js ui/render.test.js scripts/kaido-hook.test.mjs scripts/leak.test.mjs",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

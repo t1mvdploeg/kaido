@@ -1,0 +1,67 @@
+/* The detail of a session as a panel over the middle (js: detail.js). #detail (app.css) is the layer in the grid cell of #mid; here is the panel.
+   Sizes follow the approved design (.dp), colours from theme.css; the colour of the state comes from st-<state> (app.css). */
+#detail { padding: 16px 32px; }
+#detail .dp { display: grid; grid-template-columns: 196px minmax(0, 1fr) 400px; grid-template-rows: auto 1fr; column-gap: 32px; padding: 0 24px 16px 0; background: var(--card); border-radius: 10px; box-shadow: inset 0 0 0 2px var(--c, var(--line-2)), 0 12px 32px var(--shadow); }
+#detail .dp.st-waiting { background: var(--card-on); }
+#detail .dp-fg { grid-row: 1 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+#detail .dp-pill { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; font: 600 14px/1 var(--cond); color: var(--ct, var(--text-3)); background: color-mix(in srgb, var(--c, var(--text-3)) 16%, transparent); white-space: nowrap; }
+#detail .dp-head { grid-column: 2 / 4; display: flex; align-items: baseline; gap: 12px; min-width: 0; padding: 16px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+#detail .dp-name { font: 600 24px/30px var(--cond); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#detail .dp-name em { font-weight: 400; }
+#detail .dp-sub { color: var(--text-3); white-space: nowrap; flex: none; }
+#detail .dp-head .back { margin-left: auto; align-self: center; flex: none; }
+
+/* the middle: the sentence on top, the actions on the floor, level with the folder buttons */
+#detail .dp-mid { min-width: 0; display: flex; flex-direction: column; }
+#detail .dp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#detail .dp-q { font: 600 28px/34px var(--cond); margin: -3px 0 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#detail .dp-why { margin: 4px 0 16px; color: var(--text-2); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#detail .dp-why:empty { display: none; }
+#detail .st-busy .dp-q { margin-top: auto; } /* busy: the one line sits in the middle, level with the figure */
+#detail .st-busy .dp-why { margin-bottom: auto; }
+#detail .dp-q .cur { display: inline-block; width: 12px; height: 26px; margin-left: 8px; vertical-align: -4px; background: var(--busy); }
+/* max-height is whole lines (22px each + 10 padding on top, the bottom padding sits on the code); while there is more below, the bottom edge fades (the 'scroll' gradient is covered by the 'local' one once you reach the end) */
+#detail .dp-cmd { max-height: 142px; overflow-y: auto; padding: 10px 14px 0; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line-2);
+  background: linear-gradient(transparent, var(--cmd-bg) 70%) 0 100% / 100% 28px local no-repeat,
+              linear-gradient(transparent, color-mix(in srgb, var(--text-3) 50%, transparent)) 0 100% / 100% 16px scroll no-repeat, var(--cmd-bg); }
+#detail .dp-cmd code { display: block; padding-bottom: 10px; font: 14px/22px var(--mono); color: var(--text); white-space: pre-wrap; word-break: break-all; }
+#detail .dp-acts { display: flex; gap: 8px; margin-top: auto; padding-top: 16px; }
+#detail .dp-acts .ghost { margin-left: auto; }
+#detail .dp-note { margin: 8px 0 0; font-size: 12px; line-height: 16px; color: var(--text-3); }
+#detail .dp-note.err { color: var(--hot-text); }
+
+/* the facts */
+#detail .dp-right { min-width: 0; display: flex; flex-direction: column; }
+#detail .fx { margin: 0; }
+#detail .fx > div { display: flex; align-items: center; gap: 12px; height: 28px; border-bottom: 1px solid var(--line); }
+#detail .fx > div:last-child { border-bottom: 0; }
+#detail .fx dt { width: 76px; flex: none; color: var(--text-3); }
+#detail .fx dd { margin: 0; min-width: 0; flex: 1; display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 600 14px/20px var(--cond); }
+#detail .fx dd small { font: 12px/16px var(--ui); color: var(--text-3); }
+#detail .fx dd code { font: 13px/20px var(--mono); overflow: hidden; text-overflow: ellipsis; }
+#detail .fx .cbar { position: relative; margin-left: auto; flex: none; width: 72px; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+#detail .fx .cbar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--text-3); }
+#detail .fx .cbar.hot i { background: var(--hot); }
+#detail .blocks { display: inline-flex; gap: 4px; margin-left: auto; }
+#detail .blocks i { width: 12px; height: 6px; border-radius: 1px; background: var(--track); }
+#detail .blocks i.on { background: var(--text-2); }
+#detail .quick { display: flex; gap: 8px; margin-top: auto; padding-top: 16px; }
+#detail .quick .btn { flex: 1 1 auto; justify-content: center; padding: 0 10px; }
+#detail .quick .btn.done { color: var(--ok-text); }
+#detail .btn .ic { font-size: 14px; }
+
+@media (max-width: 1100px) {
+  #detail { padding: 12px 24px; }
+  #detail .dp { grid-template-columns: 180px minmax(0, 1fr) 320px; column-gap: 24px; }
+  #detail .quick .btn { padding: 0 6px; }
+}
+
+/* a low window (down to 540): the actions follow the command instead of sitting on the floor, so they stay in sight; the facts scroll */
+@media (max-height: 700px) {
+  #detail { padding: 8px 24px; }
+  #detail .dp-head { padding: 10px 0 8px; margin-bottom: 8px; }
+  #detail .dp-why { margin-bottom: 8px; }
+  #detail .dp-cmd { max-height: 54px; } /* padding 10 + 2 whole lines of 22px */
+  #detail .dp-acts { margin-top: 0; padding-top: 12px; }
+  #detail .st-busy .dp-q { margin-top: 0; }
+}

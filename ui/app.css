@@ -1,0 +1,122 @@
+/* The shell of the app windows (D1): top bar, the two pages and the menu of Settings.
+   Colours, letters and the shared parts (.btn, kbd, .ic, .sh, .cap2) come from ui/app/theme.css. Screens style themselves in ui/app/<screen>.css.
+   Also loaded by flyout.html and pets.html: keep the base here and nothing that only the main window needs outside the blocks below. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 14px/20px var(--ui); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: default; }
+a { color: inherit; }
+:is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
+canvas { display: block; image-rendering: pixelated; }
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+
+/* state colours: put st-<state> on a parent, then .state picks it up */
+.st-waiting { --c: var(--wait); --ct: var(--wait-text, var(--wait)); }
+.st-busy { --c: var(--busy); --ct: var(--busy-text, var(--busy)); }
+.st-done { --c: var(--done); --ct: var(--done-text, var(--done)); }
+.st-unknown { --c: var(--text-3); --ct: var(--text-3); }
+.state { color: var(--ct, var(--text-3)); font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+/* an error from a settings screen: fixed at the bottom of the window, in sight of the control that was just changed */
+.toast { position: fixed; right: 24px; bottom: 20px; z-index: 5; max-width: min(440px, calc(100vw - 48px)); margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--card); box-shadow: 0 0 0 1px var(--hot), 0 8px 24px rgba(0,0,0,.35); color: var(--hot-text); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+
+/* New session: a dialog over the main window (its inside is new.css) */
+#view-new { max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); padding: 0; border: 0; border-radius: 10px; background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--line-2), 0 30px 80px rgba(0,0,0,.45); }
+#view-new::backdrop { background: rgba(8, 9, 12, .5); }
+
+body.flyout { min-height: 0; overflow: hidden; }
+
+/* ---------- the top bar: logo, in Settings the way back, then deck state, Quiet, New session and the gear ---------- */
+.tb { position: sticky; top: 0; z-index: 6; height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 20px 0 32px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tb .brand { display: flex; align-items: center; gap: 12px; font: 600 16px/1 var(--ui); white-space: nowrap; }
+.tb .logo { flex: none; }
+.tb .sp { flex: 1; }
+.tb .div { width: 1px; height: 20px; background: var(--line-2); margin: 0 4px 0 8px; }
+.tb .back { padding: 0 8px; }
+.tb .back .n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: inline-grid; place-items: center; background: var(--badge); color: var(--badge-ink); font: 600 12px/1 var(--ui); }
+body[data-view="sessions"] .tb :is(.div, .back) { display: none; }
+.tb .deck-state { color: var(--text-3); margin-right: 8px; white-space: nowrap; }
+.tb .deck-state:hover { color: var(--text-2); }
+/* main.js writes "Quiet" / "Quiet · 47 min" as text and sets aria-pressed, so the moon is drawn in front */
+#quiet::before { content: "\E708"; font: normal 16px/1 var(--ic); }
+#quiet[aria-pressed="true"] { color: var(--text); background: var(--btn); }
+.tb .btn.icon[aria-current="page"] { background: var(--btn-on); color: var(--btn-on-text); }
+
+/* ---------- Sessions: head, the middle (the detail covers it), the groups below with their own background and scroll ---------- */
+main > section { height: calc(100vh - 52px); display: flex; flex-direction: column; }
+section.sessions > div { min-width: 0; }
+#head { flex: none; min-height: 92px; border-bottom: 1px solid var(--line); }
+.stage { flex: 0 1 auto; min-height: 120px; display: grid; overflow: hidden; }
+.stage > * { grid-area: 1 / 1; min-width: 0; min-height: 0; }
+#mid { overflow-y: auto; }
+#detail { z-index: 2; overflow-y: auto; background: var(--bg); }
+/* the groups: the screen (sessions.css) brings its own columns and padding */
+#groups { flex: 1 1 0; min-height: 120px; overflow-y: auto; background: var(--side); border-top: 1px solid var(--line); }
+
+/* ---------- Settings: the head, the menu without a block behind it, the page of the chosen category ---------- */
+.shead { height: 92px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 40px; padding: 0 32px; border-bottom: 1px solid var(--line); }
+.shead .sum { min-width: 0; }
+.shead .sum b { display: block; font: 600 28px/34px var(--cond); white-space: nowrap; }
+.shead .sum b em { color: var(--text-3); font-weight: 600; }
+.shead .sum b i { font-style: normal; color: var(--text-3); margin: 0 10px; font-weight: 400; }
+.shead .sum > span { display: block; color: var(--text-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shead .status { display: flex; align-items: center; gap: 10px; flex: none; text-align: right; }
+.shead .status b { display: block; font: 600 16px/20px var(--cond); }
+.shead .status span { display: block; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.shead .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--done); flex: none; }
+.shead .dot.off { background: var(--text-3); }
+
+.prefs { flex: 1; min-height: 0; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+/* the current category is bold with an accent line on the window edge; hover only lights the text */
+.nav { background: var(--side); border-right: 1px solid var(--line); padding: 24px 12px 20px; display: flex; flex-direction: column; overflow-y: auto; }
+.nav-list { display: flex; flex-direction: column; gap: 2px; }
+.nav-list button { height: 36px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 12px; position: relative; color: var(--text-2); font: 16px/20px var(--cond); text-align: left; cursor: pointer; transition: color .12s ease-out; }
+.nav-list button .ic { width: 16px; text-align: center; color: var(--text-3); transition: color .12s ease-out; }
+.nav-list button:hover { color: var(--text); }
+.nav-list button:hover .ic { color: var(--text-2); }
+.nav-list button.sub { height: 32px; padding-left: 40px; font-size: 14px; }
+.nav-list button.sub::before { content: ""; position: absolute; left: 19px; top: -2px; height: 18px; width: 10px; border-left: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); border-bottom-left-radius: 4px; }
+.nav-list button[aria-current="page"] { color: var(--text); font-weight: 600; }
+.nav-list button[aria-current="page"]::after { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 2px; border-radius: 0 2px 2px 0; background: var(--accent); }
+.nav-list button[aria-current="page"] .ic { color: var(--text); }
+.nav-list hr { border: 0; border-top: 1px solid var(--line); margin: 8px 12px; width: calc(100% - 24px); }
+.nav .foot { margin: auto 0 0; padding: 16px 12px 0; font-size: 12px; line-height: 16px; color: var(--text-3); display: flex; gap: 8px; align-items: center; }
+.nav .foot .ic { font-size: 12px; color: var(--ok-text); }
+
+/* the page: settings on the left, what they act on in the right column (class "aside"). Mounts that are a whole category span both columns.
+   Rows are not spaced by a gap, so a tall aside that spans several rows does not leave empty tracks behind. */
+.page { min-width: 0; min-height: 0; overflow-y: auto; padding: 24px 32px 32px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 40px; align-content: start; }
+#view-settings { display: contents; }
+.page [data-cat] { grid-column: 1; min-width: 0; margin-bottom: 32px; }
+.page .aside { grid-column: 2; grid-row: 1 / span 12; align-self: start; margin-bottom: 0; }
+.page :is(.wide, #view-side, #view-night, #view-wardrobe, #view-projects) { grid-column: 1 / -1; }
+/* only the groups of the chosen category: every group (or a whole mount) carries data-cat */
+.prefs[data-show="general"] .page [data-cat]:not([data-cat="general"]),
+.prefs[data-show="deck"] .page [data-cat]:not([data-cat="deck"]),
+.prefs[data-show="side"] .page [data-cat]:not([data-cat="side"]),
+.prefs[data-show="asks"] .page [data-cat]:not([data-cat="asks"]),
+.prefs[data-show="limits"] .page [data-cat]:not([data-cat="limits"]),
+.prefs[data-show="night"] .page [data-cat]:not([data-cat="night"]),
+.prefs[data-show="projects"] .page [data-cat]:not([data-cat="projects"]),
+.prefs[data-show="wardrobe"] .page [data-cat]:not([data-cat="wardrobe"]),
+.prefs[data-show="sidekicks"] .page [data-cat]:not([data-cat="sidekicks"]),
+.prefs[data-show="about"] .page [data-cat]:not([data-cat="about"]) { display: none; }
+
+/* the deck preview (Settings › Deck): #deck is filled by main.js with 18 canvases of 85×85; column 6 (slots 5, 11, 17) is the side display */
+.deckbox .sh { height: 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 600 14px/20px var(--cond); color: var(--text-2); }
+.deckbox .sh .r { font: 12px/16px var(--ui); color: var(--text-3); }
+.deckbox .dev { background: #000; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); padding: 16px; }
+.deckbox .cap2 { margin: 12px 0 0; font-size: 12px; line-height: 16px; color: var(--text-3); }
+#deck { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+#deck canvas { width: 100%; height: auto; aspect-ratio: 1; image-rendering: auto; }
+#deck canvas:nth-child(6n) { margin-left: 6px; } /* the side display, as on the device */
+
+/* ?page=… : the deck preview on its own at full size, as before the app */
+.deck-page .tb, .deck-page .shead, .deck-page .nav, .deck-page section.sessions, .deck-page #view-settings, .deck-page .page > :not(.deckbox), .deck-page .deckbox .sh { display: none !important; }
+.deck-page main > section, .deck-page .prefs, .deck-page .page { display: block; height: auto; overflow: visible; padding: 0; }
+.deck-page .deckbox .dev { padding: 16px; background: none; box-shadow: none; border-radius: 0; }
+.deck-page #deck { grid-template-columns: repeat(6, 170px); gap: 6px; filter: none !important; }
+.deck-page #deck canvas { width: 170px; height: 170px; image-rendering: pixelated; cursor: pointer; }
+.deck-page #deck canvas:nth-child(6n) { margin-left: 6px; }
+.deck-page #footer { font: 15px/20px var(--cond); color: var(--text-2); margin: 14px 0 0 16px; }
